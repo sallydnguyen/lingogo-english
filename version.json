@@ -1,5 +1,5 @@
 {
-  "version": "4.30",
-  "build": "20261127-2345",
-  "message": "Đặt nút đồng bộ cạnh nút Lộ trình trên tất cả các tab"
+  "version": "4.31",
+  "build": "20261201-0810",
+  "message": "Hiển thị toàn bộ giải thích đáp án, chú thích ngữ pháp, mẹo học, từ loại & chiết tự/Hán Việt theo ngôn ngữ hiển thị (VI / EN / 中文 / 日本語)"
 }
