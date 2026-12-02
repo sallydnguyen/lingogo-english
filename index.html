@@ -1377,7 +1377,7 @@ input.ielts-inline-input {
    Dữ liệu bài học nằm trong data/en.json và data/ielts_30day_listening.js,
    âm thanh thu sẵn nằm trong audio/ (audio/w*.json, audio/mail/, audio/listen/, audio/ielts/).
    ===================================================================== */
-const APP_BUILD_ID = '20261201-0810';
+const APP_BUILD_ID = '20261201-1655';
 const LANGS = {
   en: { label: 'English', vi: 'Tiếng Anh', short: 'Anh', folder: '', tts: 'en-US', rec: 'en-US', lang: 'en', cjk: false },
 };
@@ -2160,12 +2160,36 @@ async function loadLang(code) {
 const AUD = new Audio();
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 let AUD_UNLOCKED = false;
+let AUD_UNLOCKING = false;
+let AUD_CTX = null;
+let ACTIVE_CTX_SRC = null;
 let ACTIVE_UTT = null;
 let SAY_SEQ = 0;
 let TTS_TIMER = null;
 let ACTIVE_AUD_TIMER = null;
 let ACTIVE_SAY_DONE = null;
 let ACTIVE_DLG_AUDIO = null;
+const AUDIO_NORM_CACHE = {};
+
+function stopWebAudio() {
+  if (ACTIVE_CTX_SRC) {
+    try { ACTIVE_CTX_SRC.onended = null; ACTIVE_CTX_SRC.stop(0); } catch (e) {}
+    try { ACTIVE_CTX_SRC.disconnect(); } catch (e) {}
+    ACTIVE_CTX_SRC = null;
+  }
+}
+
+function ensureIosAudioCtx() {
+  const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+  if (!AC) return null;
+  if (!AUD_CTX) {
+    try { AUD_CTX = new AC(); } catch (e) { return null; }
+  }
+  if (AUD_CTX && AUD_CTX.state === 'suspended' && typeof AUD_CTX.resume === 'function') {
+    try { AUD_CTX.resume(); } catch (e) {}
+  }
+  return AUD_CTX;
+}
 
 function stopActiveDlgAudio() {
   if (ACTIVE_DLG_AUDIO) {
@@ -2178,6 +2202,7 @@ function finishSayDone(completed = false) {
   if (ACTIVE_AUD_TIMER) { clearTimeout(ACTIVE_AUD_TIMER); ACTIVE_AUD_TIMER = null; }
   AUD.onended = null;
   AUD.onerror = null;
+  stopWebAudio();
   const fn = ACTIVE_SAY_DONE;
   ACTIVE_SAY_DONE = null;
   if (fn) fn(completed);
@@ -2186,6 +2211,7 @@ function finishSayDone(completed = false) {
 function stopSay() {
   SAY_SEQ++;
   stopActiveDlgAudio();
+  stopWebAudio();
   if (TTS_TIMER) { clearTimeout(TTS_TIMER); TTS_TIMER = null; }
   ACTIVE_UTT = null;
   try { AUD.pause(); } catch (e) {}
@@ -2196,9 +2222,7 @@ function stopSay() {
 }
 
 AUD.onloadedmetadata = () => {
-  if (AUD.defaultPlaybackRate && AUD.defaultPlaybackRate !== 1) {
-    try { AUD.playbackRate = AUD.defaultPlaybackRate; } catch (e) {}
-  }
+  try { AUD.playbackRate = AUD.defaultPlaybackRate || 1; } catch (e) {}
   if (ACTIVE_SAY_DONE && isFinite(AUD.duration) && AUD.duration > 0) {
     const seqSnap = SAY_SEQ;
     if (ACTIVE_AUD_TIMER) clearTimeout(ACTIVE_AUD_TIMER);
@@ -2220,28 +2244,43 @@ function unlockIosAudio() {
     if (!voices.length) pickVoices();
     try { if (speechSynthesis.paused && speechSynthesis.resume) speechSynthesis.resume(); } catch (e) {}
   }
-  if (AUD_UNLOCKED) return;
+  const ctx = ensureIosAudioCtx();
+  if (ctx && !AUD_UNLOCKED) {
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = b;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+  if (AUD_UNLOCKED || AUD_UNLOCKING) return;
   try {
-    if (AUD.paused && !AUD.currentTime) {
+    if (AUD.paused && !AUD.currentTime && (!AUD.src || AUD.src === SILENT_WAV)) {
+      AUD_UNLOCKING = true;
       AUD.muted = true;
       AUD.src = SILENT_WAV;
       const p = AUD.play();
       const finishUnlock = () => {
+        AUD_UNLOCKING = false;
         AUD_UNLOCKED = true;
         try { if (AUD.src === SILENT_WAV) { AUD.pause(); AUD.currentTime = 0; } } catch (e) {}
         AUD.muted = false;
       };
-      if (p && typeof p.then === 'function') p.then(finishUnlock, () => { AUD.muted = false; });
+      if (p && typeof p.then === 'function') p.then(finishUnlock, () => { AUD_UNLOCKING = false; AUD.muted = false; });
       else finishUnlock();
-    } else {
+    } else if (!AUD.paused) {
       AUD_UNLOCKED = true;
     }
-  } catch (e) { AUD.muted = false; }
+  } catch (e) { AUD_UNLOCKING = false; AUD.muted = false; }
 }
 ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((ev) => {
   document.addEventListener(ev, () => {
     if (!AUD_UNLOCKED) unlockIosAudio();
-    else if (!voices.length) pickVoices();
+    else {
+      ensureIosAudioCtx();
+      if (!voices.length) pickVoices();
+    }
   }, { capture: true, passive: true });
 });
 
@@ -2304,18 +2343,44 @@ function preloadGrammarAudio(code, pts) {
   });
   preloadTextsAudio(code, texts);
 }
+function normAudioKey(s) {
+  return String(s || '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
 function bundleOf(code, text) {
   const d = DATA[code]; if (!d || !d.audio || !text) return null;
-  const a = d.audio[text]; if (a == null) return null;
+  let a = d.audio[text];
+  if (a == null) {
+    const tTrim = String(text).trim();
+    a = d.audio[tTrim];
+    if (a == null) {
+      if (!AUDIO_NORM_CACHE[code]) {
+        const idx = Object.create(null);
+        const keys = Object.keys(d.audio);
+        for (let i = 0; i < keys.length; i++) {
+          const nk = normAudioKey(keys[i]);
+          if (nk && !(nk in idx)) idx[nk] = d.audio[keys[i]];
+        }
+        AUDIO_NORM_CACHE[code] = idx;
+      }
+      a = AUDIO_NORM_CACHE[code][normAudioKey(tTrim)];
+    }
+  }
+  if (a == null) return null;
   return { file: langPath(code, 'audio/w' + a[0] + '.json'), key: a[1] };
 }
 function clipForSync(code, text) {
-  const b = bundleOf(code, text); if (!b) return { status: 'none', src: null, b: null };
+  const b = bundleOf(code, text); if (!b) return { status: 'none', src: null, b64: null, b: null };
   if (b.file in BUNDLE_CACHE) {
     const m = BUNDLE_CACHE[b.file];
-    return { status: 'hit', src: m && m[b.key] ? 'data:audio/mpeg;base64,' + m[b.key] : null, b };
+    const b64 = m && m[b.key] ? m[b.key] : null;
+    return { status: 'hit', src: b64 ? 'data:audio/mpeg;base64,' + b64 : null, b64, b };
   }
-  return { status: 'pending', src: null, b };
+  return { status: 'pending', src: null, b64: null, b };
 }
 
 function normVoiceLang(l) { return String(l || '').replace(/_/g, '-').toLowerCase(); }
@@ -2323,12 +2388,19 @@ function pickVoice(code, targetLang) {
   if (!voices.length) pickVoices();
   const want = normVoiceLang(targetLang);
   const pref = want.split('-')[0];
+  const badRe = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|eloquence)\b/i;
+  const goodRe = /\b(samantha|ava|allison|nicky|aaron|daniel|karen|arthur|martha|siri|neural|natural|enhanced|premium|google)\b/i;
   const scoreVoice = (v) => {
     const l = normVoiceLang(v.lang);
     if (!l) return -1;
-    if (l === want) return v.localService !== false ? 100 : 80;
-    if (l.startsWith(pref + '-') || l === pref) return (v.localService !== false ? 60 : 40) + (v.default ? 5 : 0);
-    return -1;
+    let base = -1;
+    if (l === want) base = v.localService !== false ? 100 : 80;
+    else if (l.startsWith(pref + '-') || l === pref) base = (v.localService !== false ? 60 : 40) + (v.default ? 5 : 0);
+    if (base < 0) return -1;
+    const nm = String(v.name || '');
+    if (badRe.test(nm)) return Math.max(1, base - 70);
+    if (goodRe.test(nm)) base += 30;
+    return base;
   };
   let best = null, bestScore = -1;
   for (const v of voices) {
@@ -2347,17 +2419,18 @@ function speakUtterance(code, text, slow, useVoice = true, retried = false) {
   const u = new SpeechSynthesisUtterance(text);
   const targetLang = LANGS[code].tts;
   u.lang = targetLang;
+  let picked = null;
   if (useVoice) {
-    const v = pickVoice(code, targetLang);
-    if (v) {
-      u.voice = v;
-      if (v.lang) u.lang = v.lang.replace(/_/g, '-');
+    picked = pickVoice(code, targetLang);
+    if (picked) {
+      u.voice = picked;
+      if (picked.lang) u.lang = picked.lang.replace(/_/g, '-');
     } else if (voices.length && !NOVOICE[code]) {
       NOVOICE[code] = 1;
       toast('Máy này chưa cài giọng đọc ' + LANGS[code].short + '. Vào cài đặt giọng nói của máy để tải thêm.');
     }
   }
-  u.rate = slow ? 0.6 : code === 'en' ? 0.92 : 0.85;
+  u.rate = slow ? 0.65 : code === 'en' ? 0.92 : 0.85;
   ACTIVE_UTT = u;
 
   let started = false;
@@ -2369,8 +2442,8 @@ function speakUtterance(code, text, slow, useVoice = true, retried = false) {
   u.onerror = (ev) => {
     if (ACTIVE_UTT === u) ACTIVE_UTT = null;
     const err = ev && ev.error;
-    if (!retried && useVoice && err !== 'canceled' && err !== 'interrupted' && seq === SAY_SEQ) {
-      speakUtterance(code, text, slow, false, true);
+    if (!retried && err !== 'canceled' && err !== 'interrupted' && seq === SAY_SEQ) {
+      speakUtterance(code, text, slow, !picked, true);
     } else if (seq === SAY_SEQ) {
       finishSayDone(false);
     }
@@ -2387,12 +2460,12 @@ function speakUtterance(code, text, slow, useVoice = true, retried = false) {
       ACTIVE_AUD_TIMER = setTimeout(() => { if (seq === SAY_SEQ) finishSayDone(true); }, maxMs);
     }
     speechSynthesis.speak(u);
-    if (!retried && useVoice) {
+    if (!retried) {
       TTS_TIMER = setTimeout(() => {
         if (!started && seq === SAY_SEQ && !speechSynthesis.speaking && !speechSynthesis.pending) {
-          speakUtterance(code, text, slow, false, true);
+          speakUtterance(code, text, slow, !picked, true);
         }
-      }, 650);
+      }, 1400);
     }
   };
   if (needCancel) {
@@ -2403,29 +2476,68 @@ function speakUtterance(code, text, slow, useVoice = true, retried = false) {
   }
 }
 function tts(code, text, slow) {
-  speakUtterance(code, text, slow, true, false);
+  const spoken = String(text || '').replace(/\s*\/\s*/g, ', ');
+  speakUtterance(code, spoken, slow, true, false);
 }
-function playAudSrc(src, slow, onFail, seq) {
+function playB64ViaCtx(b64, slow, seq, onFail) {
+  const ctx = ensureIosAudioCtx();
+  if (!ctx || !b64) { if (onFail) onFail(); return; }
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    ctx.decodeAudioData(bytes.buffer.slice(0), function(decoded) {
+      if (seq !== SAY_SEQ) return;
+      stopWebAudio();
+      const srcNode = ctx.createBufferSource();
+      srcNode.buffer = decoded;
+      srcNode.playbackRate.value = slow ? 0.72 : 1.0;
+      srcNode.connect(ctx.destination);
+      ACTIVE_CTX_SRC = srcNode;
+      srcNode.onended = function() {
+        if (ACTIVE_CTX_SRC === srcNode) ACTIVE_CTX_SRC = null;
+        if (seq === SAY_SEQ && ACTIVE_SAY_DONE) finishSayDone(true);
+      };
+      if (ACTIVE_SAY_DONE) {
+        if (ACTIVE_AUD_TIMER) clearTimeout(ACTIVE_AUD_TIMER);
+        const ms = Math.max(2500, Math.min(120000, Math.ceil((decoded.duration / (slow ? 0.72 : 1)) * 1000) + 1500));
+        ACTIVE_AUD_TIMER = setTimeout(() => { if (seq === SAY_SEQ) finishSayDone(true); }, ms);
+      }
+      srcNode.start(0);
+    }, function() {
+      if (seq === SAY_SEQ && onFail) onFail();
+    });
+  } catch (e) {
+    if (seq === SAY_SEQ && onFail) onFail();
+  }
+}
+function playAudSrc(src, slow, onFail, seq, rawB64) {
   AUD.onended = null;
   AUD.onerror = null;
+  stopWebAudio();
   if (ACTIVE_AUD_TIMER) { clearTimeout(ACTIVE_AUD_TIMER); ACTIVE_AUD_TIMER = null; }
   AUD.muted = false;
   AUD.defaultPlaybackRate = slow ? 0.7 : 1;
   AUD.playbackRate = slow ? 0.7 : 1;
   if (AUD.src === src) { try { AUD.currentTime = 0; } catch (e) {} }
   else AUD.src = src;
+  AUD_UNLOCKING = false;
   AUD_UNLOCKED = true;
   let handledFail = false;
-  const handleFail = () => {
+  const fallbackCtxOrTts = () => {
     if (handledFail || seq !== SAY_SEQ) return;
     handledFail = true;
     AUD.onended = null;
     AUD.onerror = null;
     if (ACTIVE_AUD_TIMER) { clearTimeout(ACTIVE_AUD_TIMER); ACTIVE_AUD_TIMER = null; }
+    if (rawB64 && AUD_CTX) {
+      playB64ViaCtx(rawB64, slow, seq, onFail || (() => finishSayDone(false)));
+      return;
+    }
     if (onFail) onFail();
     else finishSayDone(false);
   };
-  AUD.onerror = handleFail;
+  AUD.onerror = fallbackCtxOrTts;
   if (ACTIVE_SAY_DONE) {
     AUD.onended = () => { if (seq === SAY_SEQ) finishSayDone(true); };
     ACTIVE_AUD_TIMER = setTimeout(() => { if (seq === SAY_SEQ) finishSayDone(true); }, 110000);
@@ -2435,11 +2547,11 @@ function playAudSrc(src, slow, onFail, seq) {
     if (p && typeof p.catch === 'function') {
       return p.catch((e) => {
         if (seq !== SAY_SEQ || (e && e.name === 'AbortError')) return;
-        handleFail();
+        fallbackCtxOrTts();
       });
     }
   } catch (e) {
-    handleFail();
+    fallbackCtxOrTts();
   }
 }
 function say(code, text, slow, onDone) {
@@ -2449,6 +2561,7 @@ function say(code, text, slow, onDone) {
   touchStudyActivity();
   const mySeq = ++SAY_SEQ;
   if (TTS_TIMER) { clearTimeout(TTS_TIMER); TTS_TIMER = null; }
+  stopWebAudio();
   try { AUD.pause(); } catch (e) {}
   finishSayDone(false);
   if (onDone) ACTIVE_SAY_DONE = onDone;
@@ -2457,7 +2570,7 @@ function say(code, text, slow, onDone) {
   if (clip.status === 'hit') {
     if (clip.src) {
       if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
-      playAudSrc(clip.src, slow, () => tts(code, text, slow), mySeq);
+      playAudSrc(clip.src, slow, () => tts(code, text, slow), mySeq, clip.b64);
       return;
     }
     tts(code, text, slow);
@@ -2471,10 +2584,11 @@ function say(code, text, slow, onDone) {
   unlockIosAudio();
   loadBundle(clip.b.file).then((m) => {
     if (mySeq !== SAY_SEQ) return;
-    const src = m && m[clip.b.key] ? 'data:audio/mpeg;base64,' + m[clip.b.key] : null;
+    const b64 = m && m[clip.b.key] ? m[clip.b.key] : null;
+    const src = b64 ? 'data:audio/mpeg;base64,' + b64 : null;
     if (src) {
       if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
-      playAudSrc(src, slow, () => tts(code, text, slow), mySeq);
+      playAudSrc(src, slow, () => tts(code, text, slow), mySeq, b64);
     } else {
       tts(code, text, slow);
     }
@@ -3456,6 +3570,7 @@ function getFeedbackContext() { return CURRENT_CTX || {}; }
 function playAudio(src, slow = false) {
   const mySeq = ++SAY_SEQ;
   stopActiveDlgAudio();
+  stopWebAudio();
   if (TTS_TIMER) { clearTimeout(TTS_TIMER); TTS_TIMER = null; }
   try { AUD.pause(); } catch (e) {}
   finishSayDone(false);
@@ -5754,6 +5869,9 @@ function dictView() {
 
   const totalMatches = matches.length;
   const shown = matches.slice(0, 60);
+  if (typeof preloadTextsAudio === 'function') {
+    preloadTextsAudio('en', shown.flatMap((it) => (it.ex ? [it.w, it.ex] : [it.w])));
+  }
 
   const cards = shown.map((it) => h('div', { class: 'dict-item stack', style: { gap: '6px' } },
     h('div', { class: 'row between', style: { alignItems: 'flex-start', gap: '8px' } },
@@ -6470,6 +6588,9 @@ function openFlashcardPractice() {
     { lv: 'B2', en: 'absorb', pos: 'v.', vi: 'hấp thụ', ex: 'Plants absorb heat and clean the air.' },
     { lv: 'B2', en: 'isolated', pos: 'adj.', vi: 'đơn lẻ, tách biệt', ex: 'Avoid memorizing isolated words.' }
   ];
+  if (typeof preloadTextsAudio === 'function') {
+    preloadTextsAudio('en', CARDS.flatMap((c) => [c.en, c.ex]));
+  }
   let idx = 0;
   let flipped = false;
 
@@ -8003,7 +8124,7 @@ function homeView(opts = {}) {
     topicsNode,
     catExamCard,
     metaFooterCard,
-    h('p', { class: 'small muted center', style: { margin: '12px 0', fontSize: '.76rem', opacity: .65 } }, 'Lingogo English v4.31 · Giải thích & chú thích đa ngôn ngữ')));
+    h('p', { class: 'small muted center', style: { margin: '12px 0', fontSize: '.76rem', opacity: .65 } }, 'Lingogo English v4.32 · Sửa lỗi phát âm & âm thanh trên iOS Safari')));
   if (_keepY != null) window.scrollTo(0, _keepY);
 }
 

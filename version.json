@@ -1,5 +1,5 @@
 {
-  "version": "4.31",
-  "build": "20261201-0810",
-  "message": "Hiển thị toàn bộ giải thích đáp án, chú thích ngữ pháp, mẹo học, từ loại & chiết tự/Hán Việt theo ngôn ngữ hiển thị (VI / EN / 中文 / 日本語)"
+  "version": "4.32",
+  "build": "20261201-1655",
+  "message": "Sửa lỗi phát âm & âm thanh trên iOS Safari (bổ sung audio w209 cho Flashcard 3D & Từ điển, WebAudio fallback & sửa phiên âm IPA)"
 }
