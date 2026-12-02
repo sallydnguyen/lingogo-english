@@ -1,4 +1,4 @@
-const CACHE_NAME = 'english-practice-offline-v40';
+const CACHE_NAME = 'english-practice-offline-v41';
 const CORE_ASSETS = [
   './',
   './index.html',
