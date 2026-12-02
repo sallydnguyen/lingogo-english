@@ -1388,9 +1388,9 @@ const langPath = (code, rel) => { const f = langFolder(code); return f ? f + '/'
 const KEY = 'noiduoc-v2'; // giữ khóa cũ để không mất tiến độ đã lưu trên máy
 const CATEGORIES = {
   en: [
-    { id: 'all', name: 'Tất cả các chủ đề', short: 'Tất cả', icon: '📚', level: 'A1–C2', count: '87 bài', desc: 'Toàn bộ 87 bài học tiếng Anh phân loại chuẩn quốc tế theo 6 bậc CEFR từ A1 đến C2' },
-    { id: 'a1', name: 'Khởi động & Cơ bản', short: 'Sơ cấp 1', icon: '🐣', level: 'A1', count: '14 bài', desc: 'Chào hỏi, quốc gia, số đếm, màu sắc, gia đình, các hoạt động trong ngày, ăn uống, hoa quả, rau củ, quần áo, trường học, đồ dùng học tập, động vật' },
-    { id: 'a2', name: 'Đời sống & Giao tiếp', short: 'Sơ cấp 2', icon: '🌿', level: 'A2', count: '17 bài', desc: 'Ngoại hình, cảm xúc, hành động cơ thể, nhà ở & việc nhà, nhà bếp, gọi món nhà hàng, mua sắm, hỏi đường, quê hương, thời tiết, thiên nhiên, lễ Tết, sở thích' },
+    { id: 'all', name: 'Tất cả các chủ đề', short: 'Tất cả', icon: '📚', level: 'A1–C2', count: '93 bài', desc: 'Toàn bộ 93 bài học tiếng Anh phân loại chuẩn quốc tế theo 6 bậc CEFR từ A1 đến C2' },
+    { id: 'a1', name: 'Khởi động & Cơ bản', short: 'Sơ cấp 1', icon: '🐣', level: 'A1', count: '18 bài', desc: 'Chào hỏi, quốc gia, số đếm, màu sắc, gia đình, các hoạt động trong ngày, thức dậy & thể dục sáng, vệ sinh cá nhân, bữa sáng, ăn uống, hoa quả, rau củ, quần áo, trường học, động vật' },
+    { id: 'a2', name: 'Đời sống & Giao tiếp', short: 'Sơ cấp 2', icon: '🌿', level: 'A2', count: '19 bài', desc: 'Ngoại hình, cảm xúc, hành động cơ thể, nhà ở & việc nhà, mặc đồ & ra khỏi nhà, dọn dẹp nhà cửa, nhà bếp, gọi món nhà hàng, mua sắm, hỏi đường, quê hương, thời tiết, thiên nhiên, lễ Tết, sở thích' },
     { id: 'b1', name: 'Trung cấp 1 · Đời sống xã hội', short: 'Trung cấp 1', icon: '🎨', level: 'B1', count: '15 bài', desc: 'Tính cách, sức khỏe, thể thao, bóng đá, thời trang, âm nhạc & phim ảnh, nghệ thuật, công nghệ, du lịch, bưu điện, ngân hàng, môi trường, quân đội, nghề nghiệp & công việc' },
     { id: 'b2', name: 'Trung cấp 2 · Công việc & Ngành nghề', short: 'Trung cấp 2', icon: '💼', level: 'B2', count: '21 bài', desc: 'Phỏng vấn STAR, công ty & tiếp khách; Thương mại & Sản xuất (chào hàng, PO/Incoterms, nhà máy, bao bì, QC lỗi & Claim); Dịch vụ & CSKH; Du lịch & Khách sạn; Bảo hiểm; Xây dựng & Bất động sản…' },
     { id: 'c1', name: 'Cao cấp & Học thuật', short: 'Cao cấp', icon: '🏛️', level: 'C1', count: '10 bài', desc: 'Nghiên cứu học thuật, kinh tế vĩ mô, M&A, khung pháp lý & IP, tranh biện; tài chính doanh nghiệp & VC, dữ liệu lớn & thống kê, khí hậu ESG, y sinh học, tâm lý ra quyết định' },
@@ -1399,11 +1399,11 @@ const CATEGORIES = {
 };
 
 // ===== DỮ LIỆU ĐỊNH DANH BÀI HỌC, TIẾN ĐỘ & LỘ TRÌNH DỰ BÁO CÁN ĐÍCH =====
-const TOPIC_META = {"en":{"34":["a1",5],"118":["a1",8],"101":["a1",9],"102":["a1",7],"103":["a1",9],"188":["a1",7],"108":["a1",9],"109":["a1",9],"106":["a1",8],"107":["a1",8],"110":["a1",13],"116":["a1",8],"104":["a1",8],"105":["a1",9],"113":["a2",9],"114":["a2",7],"115":["a2",8],"38":["a2",5],"112":["a2",8],"35":["a2",5],"36":["a2",5],"37":["a2",5],"117":["a2",8],"111":["a2",13],"120":["a2",8],"119":["a2",7],"121":["a2",8],"122":["a2",8],"123":["a2",8],"124":["a2",7],"40":["a2",5],"126":["b1",7],"39":["b1",5],"42":["b1",5],"128":["b1",8],"129":["b1",8],"41":["b1",5],"44":["b1",5],"45":["b1",5],"43":["b1",5],"130":["b1",8],"131":["b1",8],"132":["b1",8],"133":["b1",8],"125":["b1",16],"127":["b1",8],"177":["b2",4],"2":["b2",4],"1":["b2",4],"182":["b2",4],"3":["b2",4],"4":["b2",4],"183":["b2",4],"7":["b2",4],"5":["b2",4],"192":["b2",4],"184":["b2",4],"21":["b2",4],"185":["b2",4],"186":["b2",4],"26":["b2",4],"187":["b2",4],"189":["b2",4],"190":["b2",4],"191":["b2",4],"193":["b2",4],"194":["b2",4],"151":["c1",4],"152":["c1",4],"153":["c1",3],"154":["c1",3],"155":["c1",3],"195":["c1",4],"196":["c1",4],"197":["c1",4],"198":["c1",4],"199":["c1",4],"156":["c2",3],"157":["c2",3],"158":["c2",3],"159":["c2",3],"160":["c2",3],"200":["c2",4],"201":["c2",4],"202":["c2",4],"203":["c2",4],"204":["c2",4]}};
-const CAT_TOTAL_TOPICS = {"en":{"a1":14,"a2":17,"b1":15,"b2":21,"c1":10,"c2":10}};
-const CAT_TOTAL_LESSONS = {"en":{"a1":117,"a2":124,"b1":109,"b2":84,"c1":37,"c2":35}};
-const LANG_TOTAL_TOPICS = {"en":87};
-const LANG_TOTAL_LESSONS = {"en":506};
+const TOPIC_META = {"en":{"34":["a1",5],"118":["a1",8],"101":["a1",9],"102":["a1",7],"103":["a1",9],"188":["a1",7],"108":["a1",9],"109":["a1",9],"106":["a1",8],"107":["a1",8],"110":["a1",13],"116":["a1",8],"104":["a1",8],"105":["a1",9],"210":["a1",7],"211":["a1",4],"212":["a1",7],"213":["a1",6],"113":["a2",9],"114":["a2",7],"115":["a2",8],"38":["a2",5],"112":["a2",8],"35":["a2",5],"36":["a2",5],"37":["a2",5],"117":["a2",8],"111":["a2",13],"120":["a2",8],"119":["a2",7],"121":["a2",8],"122":["a2",8],"123":["a2",8],"124":["a2",7],"40":["a2",5],"214":["a2",6],"215":["a2",6],"126":["b1",7],"39":["b1",5],"42":["b1",5],"128":["b1",8],"129":["b1",8],"41":["b1",5],"44":["b1",5],"45":["b1",5],"43":["b1",5],"130":["b1",8],"131":["b1",8],"132":["b1",8],"133":["b1",8],"125":["b1",16],"127":["b1",8],"177":["b2",4],"2":["b2",4],"1":["b2",4],"182":["b2",4],"3":["b2",4],"4":["b2",4],"183":["b2",4],"7":["b2",4],"5":["b2",4],"192":["b2",4],"184":["b2",4],"21":["b2",4],"185":["b2",4],"186":["b2",4],"26":["b2",4],"187":["b2",4],"189":["b2",4],"190":["b2",4],"191":["b2",4],"193":["b2",4],"194":["b2",4],"151":["c1",4],"152":["c1",4],"153":["c1",3],"154":["c1",3],"155":["c1",3],"195":["c1",4],"196":["c1",4],"197":["c1",4],"198":["c1",4],"199":["c1",4],"156":["c2",3],"157":["c2",3],"158":["c2",3],"159":["c2",3],"160":["c2",3],"200":["c2",4],"201":["c2",4],"202":["c2",4],"203":["c2",4],"204":["c2",4]}};
+const CAT_TOTAL_TOPICS = {"en":{"a1":18,"a2":19,"b1":15,"b2":21,"c1":10,"c2":10}};
+const CAT_TOTAL_LESSONS = {"en":{"a1":141,"a2":136,"b1":109,"b2":84,"c1":37,"c2":35}};
+const LANG_TOTAL_TOPICS = {"en":93};
+const LANG_TOTAL_LESSONS = {"en":542};
 let PICK_TAB = 'progress'; // 'progress' | 'schedule' | 'roadmap'
 let STUDY_PACE = 'schedule'; // 'schedule' | 'daily1' | 'daily2'
 let ROADMAP_LANG = ''; // '' (mặc định dùng S.lang) | 'en'
@@ -6576,6 +6576,272 @@ function openSentenceBuilderPractice() {
   document.body.appendChild(overlay);
 }
 
+function openTopicSentencePractice(defaultTopicId) {
+  if (document.getElementById('topic-sent-overlay')) return;
+  const d = DATA[S.lang];
+  const allTopics = (d && d.topics) ? d.topics.filter((t) => (t.vocab || []).some((v) => v.ex && v.ex.trim())) : [];
+  if (!allTopics.length) {
+    toast('Đang tải dữ liệu bài học, vui lòng thử lại sau giây lát.');
+    return;
+  }
+  const NEW_IDS = new Set(['210', '211', '212', '213', '214', '215']);
+  const sortedTopics = [
+    ...allTopics.filter((t) => NEW_IDS.has(String(t.id))),
+    ...allTopics.filter((t) => !NEW_IDS.has(String(t.id)))
+  ];
+
+  let selectedId = defaultTopicId ? String(defaultTopicId) : (sortedTopics[0] ? String(sortedTopics[0].id) : '');
+  let mode = 'order'; // 'order' | 'type'
+  let idx = 0;
+  let pickedIndices = [];
+  let shuffledTokens = [];
+  let typedVal = '';
+  let checked = false;
+  let showHint = false;
+  let scoreOk = 0;
+  let scoreTotal = 0;
+
+  const tokenize = (s) => s.trim().split(/\s+/).filter(Boolean);
+  const shuffleArr = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const normSent = (s) => (s || '').toLowerCase().replace(/[.,!?;:"'’“”]/g, '').replace(/\s+/g, ' ').trim();
+
+  const getItems = () => {
+    const tp = sortedTopics.find((t) => String(t.id) === selectedId) || sortedTopics[0];
+    return {
+      topic: tp,
+      items: (tp.vocab || []).filter((v) => v && v.ex && v.ex.trim()).map((v) => ({
+        w: plain(v.w),
+        m: v.m || '',
+        ex: plain(v.ex),
+        exm: v.exm || ''
+      }))
+    };
+  };
+
+  const resetSentenceState = (item) => {
+    pickedIndices = [];
+    typedVal = '';
+    checked = false;
+    showHint = false;
+    if (item) {
+      const toks = tokenize(item.ex);
+      shuffledTokens = shuffleArr(toks.map((tok, i) => ({ tok, i })));
+    } else {
+      shuffledTokens = [];
+    }
+  };
+
+  const overlay = h('div', {
+    id: 'topic-sent-overlay',
+    class: 'modal-mask',
+    onclick: (e) => { if (e.target === overlay) overlay.remove(); }
+  });
+  const card = h('div', {
+    class: 'modal-box stack',
+    style: { maxWidth: '560px', gap: '12px' }
+  });
+  overlay.appendChild(card);
+
+  const initial = getItems();
+  resetSentenceState(initial.items[0]);
+
+  function render() {
+    card.innerHTML = '';
+    const { topic, items } = getItems();
+    if (idx >= items.length) idx = 0;
+    const item = items[idx];
+
+    card.appendChild(h('div', { class: 'row between', style: { alignItems: 'center' } },
+      h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } },
+        h('span', { style: { fontWeight: 700, fontSize: '1.04rem' } }, '💬 Ôn luyện câu theo chủ đề'),
+        topic && topic.level ? h('span', { class: 'chip level ' + topic.level.toLowerCase() }, topic.level) : null
+      ),
+      h('button', { type: 'button', class: 'ghost mini', onclick: () => overlay.remove() }, '✕')
+    ));
+
+    const sel = h('select', {
+      style: { fontSize: '.88rem', padding: '8px 10px', borderRadius: '12px', border: '1px solid var(--line)', background: 'var(--sunk)', color: 'var(--ink)' },
+      onchange: (e) => {
+        selectedId = e.target.value;
+        idx = 0;
+        scoreOk = 0;
+        scoreTotal = 0;
+        const next = getItems();
+        resetSentenceState(next.items[0]);
+        render();
+      }
+    }, ...sortedTopics.map((t) => {
+      const isNew = NEW_IDS.has(String(t.id));
+      const label = (isNew ? '✨ ' : '') + (t.level ? `[${t.level}] ` : '') + (t.sub || t.title) + ` (${(t.vocab || []).filter((v) => v.ex).length} câu)`;
+      return h('option', { value: String(t.id), selected: String(t.id) === selectedId }, label);
+    }));
+    card.appendChild(sel);
+
+    card.appendChild(h('div', { class: 'row between wrap', style: { gap: '8px', alignItems: 'center' } },
+      h('div', { class: 'row', style: { gap: '6px' } },
+        h('button', {
+          type: 'button',
+          class: (mode === 'order' ? 'primary' : 'ghost') + ' mini',
+          onclick: () => { mode = 'order'; resetSentenceState(item); render(); }
+        }, '🧩 Ghép từ'),
+        h('button', {
+          type: 'button',
+          class: (mode === 'type' ? 'primary' : 'ghost') + ' mini',
+          onclick: () => { mode = 'type'; resetSentenceState(item); render(); }
+        }, '✍️ Gõ câu')
+      ),
+      h('span', { class: 'small muted' }, `Câu ${idx + 1}/${items.length}` + (scoreTotal > 0 ? ` · Đúng ${scoreOk}/${scoreTotal}` : ''))
+    ));
+
+    if (!item) {
+      card.appendChild(h('p', { class: 'muted' }, 'Chủ đề này chưa có câu ví dụ.'));
+      return;
+    }
+
+    card.appendChild(h('div', { class: 'panel stack', style: { gap: '6px', padding: '12px', background: 'var(--sunk)' } },
+      h('div', { class: 'row between', style: { alignItems: 'center', gap: '8px' } },
+        h('span', { class: 'small', style: { fontWeight: 700, color: 'var(--teal)' } }, 'Cụm từ: ' + item.w + (item.m ? ' — ' + item.m : '')),
+        spk(S.lang, item.ex, { cls: 'mini' })
+      ),
+      item.exm ? h('div', { style: { fontWeight: 600, fontSize: '.96rem', lineHeight: 1.4 } }, '🇻🇳 ' + item.exm) : null
+    ));
+
+    let userSentence = '';
+    if (mode === 'order') {
+      const builtTokens = pickedIndices.map((pi) => shuffledTokens[pi].tok);
+      userSentence = builtTokens.join(' ');
+      const dropZone = h('div', {
+        class: 'panel',
+        style: { minHeight: '64px', padding: '10px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', borderStyle: 'dashed' }
+      },
+      builtTokens.length
+        ? pickedIndices.map((pi, orderPos) => h('button', {
+            type: 'button',
+            class: 'chip',
+            style: { cursor: 'pointer', fontWeight: 600, fontSize: '.9rem', padding: '6px 10px' },
+            onclick: () => {
+              if (checked) return;
+              pickedIndices.splice(orderPos, 1);
+              render();
+            }
+          }, shuffledTokens[pi].tok))
+        : h('span', { class: 'small muted' }, 'Bấm các từ bên dưới theo đúng thứ tự để tạo câu...')
+      );
+      card.appendChild(dropZone);
+
+      const bank = h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
+        shuffledTokens.map((obj, sIdx) => {
+          const used = pickedIndices.includes(sIdx);
+          return h('button', {
+            type: 'button',
+            class: used ? 'ghost mini' : 'panel mini',
+            disabled: used || checked,
+            style: { padding: '6px 10px', minHeight: '34px', fontSize: '.9rem', fontWeight: 600, opacity: used ? 0.3 : 1 },
+            onclick: () => {
+              pickedIndices.push(sIdx);
+              render();
+            }
+          }, obj.tok);
+        })
+      );
+      card.appendChild(bank);
+    } else {
+      const inp = h('textarea', {
+        rows: 2,
+        placeholder: 'Gõ lại câu tiếng Anh hoàn chỉnh...',
+        value: typedVal,
+        style: { minHeight: '68px', fontSize: '.98rem' },
+        oninput: (e) => { typedVal = e.target.value; }
+      });
+      card.appendChild(inp);
+      userSentence = typedVal;
+      if (showHint) {
+        const hintWords = tokenize(item.ex).map((w, i) => (i === 0 || i % 3 === 0) ? w : w[0] + '…').join(' ');
+        card.appendChild(h('div', { class: 'note small' }, '💡 Gợi ý: ' + hintWords));
+      }
+    }
+
+    if (checked) {
+      const isOk = normSent(userSentence) === normSent(item.ex);
+      card.appendChild(h('div', {
+        class: 'panel stack',
+        style: {
+          padding: '10px 12px', gap: '4px',
+          background: isOk ? 'var(--good-bg)' : 'var(--bad-bg)',
+          borderColor: isOk ? 'var(--good)' : 'var(--bad)'
+        }
+      },
+        h('div', { style: { fontWeight: 700, fontSize: '.92rem', color: isOk ? 'var(--good)' : 'var(--bad)' } },
+          isOk ? '✅ Chính xác tuyệt đối!' : '❌ Chưa khớp câu mẫu'
+        ),
+        h('div', { class: 'row between', style: { alignItems: 'center', gap: '8px' } },
+          h('span', { style: { fontWeight: 600, fontSize: '.94rem' } }, item.ex),
+          spk(S.lang, item.ex, { cls: 'mini' })
+        )
+      ));
+    }
+
+    card.appendChild(h('div', { class: 'row between wrap', style: { gap: '8px', marginTop: '4px' } },
+      h('div', { class: 'row', style: { gap: '6px' } },
+        h('button', {
+          type: 'button',
+          class: 'ghost mini',
+          disabled: idx === 0,
+          onclick: () => { if (idx > 0) { idx--; resetSentenceState(items[idx]); render(); } }
+        }, '← Trước'),
+        mode === 'order' && !checked && pickedIndices.length > 0 ? h('button', {
+          type: 'button',
+          class: 'ghost mini',
+          onclick: () => { pickedIndices = []; render(); }
+        }, '↺ Xếp lại') : null,
+        mode === 'type' && !checked ? h('button', {
+          type: 'button',
+          class: 'ghost mini',
+          onclick: () => { showHint = !showHint; render(); }
+        }, '💡 Gợi ý') : null
+      ),
+      h('div', { class: 'row', style: { gap: '8px' } },
+        !checked ? h('button', {
+          type: 'button',
+          class: 'primary mini',
+          onclick: () => {
+            const curAns = mode === 'order' ? pickedIndices.map((pi) => shuffledTokens[pi].tok).join(' ') : typedVal;
+            if (!curAns.trim()) { toast('Hãy ghép hoặc gõ câu trước khi kiểm tra nhé!'); return; }
+            checked = true;
+            scoreTotal++;
+            if (normSent(curAns) === normSent(item.ex)) scoreOk++;
+            render();
+          }
+        }, 'Kiểm tra') : null,
+        h('button', {
+          type: 'button',
+          class: (checked ? 'primary' : 'ghost') + ' mini',
+          onclick: () => {
+            if (idx < items.length - 1) {
+              idx++;
+              resetSentenceState(items[idx]);
+              render();
+            } else {
+              toast(`Hoàn thành ôn luyện câu (${scoreOk}/${Math.max(scoreTotal, 1)} câu đúng)!`);
+              overlay.remove();
+            }
+          }
+        }, idx < items.length - 1 ? 'Câu tiếp →' : 'Hoàn thành ✓')
+      )
+    ));
+  }
+
+  render();
+  document.body.appendChild(overlay);
+}
+
 function openFlashcardPractice() {
   if (document.getElementById('flashcard-overlay')) return;
   const CARDS = [
@@ -7504,10 +7770,11 @@ function practiceTabView() {
     {
       iconEl: '📝',
       title: 'Ngữ pháp & Cấu trúc câu',
-      subtitle: 'Săn lỗi ngữ pháp, ghép cụm động từ và hệ thống ngữ pháp A1–B2',
-      chip: '3 chuyên đề',
+      subtitle: 'Ôn luyện câu theo chủ đề, săn lỗi ngữ pháp, ghép cụm động từ và ngữ pháp A1–B2',
+      chip: '4 chuyên đề',
       defaultOpen: false,
       items: [
+        { icon: '💬', title: 'Ôn luyện câu theo chủ đề', desc: 'Ghép từ thành câu và gõ lại câu hoàn chỉnh theo từng chủ đề (gồm 6 chủ đề mới).', badge: 'Luyện câu', fn: () => openTopicSentencePractice() },
         { icon: '🐞', title: 'Bug Hunter · Tìm lỗi ngữ pháp', desc: 'Nhận diện vị trí lỗi sai trong câu và chọn cách sửa đúng.', badge: 'Tìm lỗi', fn: openBugHunterPractice },
         { icon: '🧩', title: 'Ghép câu · Cụm động từ (Phrasal Verbs)', desc: 'Chọn Động từ + Từ đi kèm để hoàn thành câu hoàn chỉnh.', badge: 'Cụm từ', fn: openSentenceBuilderPractice },
         { icon: '📘', title: 'Ngữ pháp CEFR (A1–B2)', desc: 'Hệ thống lý thuyết ngữ pháp và bài tập trắc nghiệm theo cấp độ.', badge: 'CEFR', fn: () => go('grammar') }
@@ -8125,7 +8392,7 @@ function homeView(opts = {}) {
     topicsNode,
     catExamCard,
     metaFooterCard,
-    h('p', { class: 'small muted center', style: { margin: '12px 0', fontSize: '.76rem', opacity: .65 } }, 'Lingogo English v4.34 · Mục tiêu học tối thiểu 5 phút/ngày · Âm thanh iOS Safari')));
+    h('p', { class: 'small muted center', style: { margin: '12px 0', fontSize: '.76rem', opacity: .65 } }, 'Lingogo English v4.35 · Thêm 120 từ vựng mới, 6 chủ đề sinh hoạt & ôn luyện câu')));
   if (_keepY != null) window.scrollTo(0, _keepY);
 }
 
@@ -16439,12 +16706,17 @@ function reviewView(forceExtra = false) {
     h('div', { class: 'row', style: { gap: '8px' } },
       h('button', {
         class: 'panel row',
-        style: { flex: 1, padding: '8px 10px', gap: '6px', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '.84rem', minHeight: '40px' },
+        style: { flex: 1, padding: '8px 8px', gap: '5px', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '.82rem', minHeight: '40px' },
         onclick: openFlashcardPractice
-      }, '🃏 Flashcard 3D'),
+      }, '🃏 Flashcard'),
       h('button', {
         class: 'panel row',
-        style: { flex: 1, padding: '8px 10px', gap: '6px', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '.84rem', minHeight: '40px' },
+        style: { flex: 1, padding: '8px 8px', gap: '5px', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '.82rem', minHeight: '40px' },
+        onclick: () => openTopicSentencePractice()
+      }, '💬 Luyện câu'),
+      h('button', {
+        class: 'panel row',
+        style: { flex: 1, padding: '8px 8px', gap: '5px', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '.82rem', minHeight: '40px' },
         onclick: () => go('dict')
       }, '📖 Từ điển')
     )
