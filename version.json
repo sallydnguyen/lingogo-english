@@ -1,5 +1,5 @@
 {
-  "version": "4.36",
+  "version": "4.37",
   "build": "20261202-0130",
-  "message": "Sửa hiển thị tên chủ đề và phân mục theo đúng ngôn ngữ giao diện đã chọn"
+  "message": "Hiển thị thời gian học theo phút (bỏ XP) & mục tiêu 5 / 15 / 30 phút/ngày"
 }
