@@ -1,5 +1,5 @@
 {
-  "version": "4.32",
-  "build": "20261201-1655",
-  "message": "Sửa lỗi phát âm & âm thanh trên iOS Safari (bổ sung audio w209 cho Flashcard 3D & Từ điển, WebAudio fallback & sửa phiên âm IPA)"
+  "version": "4.33",
+  "build": "20261201-1725",
+  "message": "Cập nhật mức yêu cầu học mỗi ngày tối thiểu 5 phút/ngày & giữ Streak từ 5 phút/ngày"
 }
