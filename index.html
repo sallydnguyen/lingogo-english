@@ -15234,7 +15234,9 @@ function buildFillTypedInputs(code, fill, onChange, onEnter) {
 
 function createTwoPartFill(code, fillObj, opts) {
   opts = opts || {};
-  let stage = 1; // 1 = chọn từ, 2 = tự điền, 3 = đã hoàn thành cả 2 phần
+  // mode: 'both' (mặc định, 2 phần) | 'select' (chỉ chọn từ) | 'type' (chỉ tự điền, có từ gợi ý)
+  const mode = opts.mode === 'select' || opts.mode === 'type' ? opts.mode : 'both';
+  let stage = 1; // 1 = chọn từ, 2 = tự điền, 3 = đã hoàn thành
   let ok1 = 0, ok2 = 0;
 
   const notify = () => { if (opts.onStateChange) opts.onStateChange(api); };
@@ -15272,6 +15274,34 @@ function createTwoPartFill(code, fillObj, opts) {
     transEl
   );
 
+  function buildPart2(initial) {
+    const built2 = buildFillTypedInputs(code, fillObj, notify, opts.onEnterSubmit);
+    inputs2 = built2.inputs;
+    const hints = shuffle(inputs2.map((x) => x.dataset.ok));
+    const hintDetails = hints.length
+      ? h('details', mode === 'type' ? { open: true } : {},
+          h('summary', { class: 'small muted' }, '💡 Gợi ý các từ cần điền (' + hints.length + ' từ — khi quên)'),
+          h('div', { class: 'fill-hint-chips' }, ...hints.map((w) => h('span', { class: 'fill-hint-chip', lang: LANGS[code].lang }, w))))
+      : null;
+
+    p2Slot.replaceChildren(
+      h('div', { class: 'panel stack', style: { gap: '8px', borderColor: 'var(--teal)' } },
+        h('div', { class: 'fill-stage-head' },
+          h('span', { class: 'fill-stage-badge' }, mode === 'type' ? '✍️ Tự điền' : '✍️ Phần 2/2 · Tự điền'),
+          h('span', { class: 'small muted' }, code === 'en' ? 'Gõ lại từ còn thiếu · Enter chuyển ô' : 'Nhập lại từ còn thiếu · Enter chuyển ô')
+        ),
+        built2.box
+      ),
+      hintDetails
+    );
+    p2Slot.hidden = false;
+    stage = 2;
+    if (!initial) notify();
+    setTimeout(() => {
+      if (inputs2[0]) inputs2[0].focus();
+    }, 60);
+  }
+
   function completePart1() {
     if (stage !== 1) return { ok: ok1, total: sels.length };
     ok1 = 0;
@@ -15282,6 +15312,14 @@ function createTwoPartFill(code, fillObj, opts) {
       s.classList.add(right ? 'right' : 'wrong');
       if (!right && s._ansEl) s._ansEl.hidden = false;
     });
+
+    if (mode === 'select') {
+      p1StageBadge.classList.add('done');
+      p1StageBadge.textContent = (ok1 === sels.length ? '✓ ' : '') + 'Chọn từ: ' + ok1 + '/' + sels.length;
+      stage = 3;
+      notify();
+      return { ok: ok1, total: sels.length };
+    }
 
     p1Panel.hidden = true;
     p1ReviewBox.open = false;
@@ -15305,35 +15343,12 @@ function createTwoPartFill(code, fillObj, opts) {
     );
     part1Notice.hidden = false;
 
-    const built2 = buildFillTypedInputs(code, fillObj, notify, opts.onEnterSubmit);
-    inputs2 = built2.inputs;
-    const hints = shuffle(inputs2.map((x) => x.dataset.ok));
-    const hintDetails = hints.length
-      ? h('details', {},
-          h('summary', { class: 'small muted' }, '💡 Gợi ý các từ cần điền (' + hints.length + ' từ — khi quên)'),
-          h('div', { class: 'fill-hint-chips' }, ...hints.map((w) => h('span', { class: 'fill-hint-chip', lang: LANGS[code].lang }, w))))
-      : null;
-
-    p2Slot.replaceChildren(
-      h('div', { class: 'panel stack', style: { gap: '8px', borderColor: 'var(--teal)' } },
-        h('div', { class: 'fill-stage-head' },
-          h('span', { class: 'fill-stage-badge' }, '✍️ Phần 2/2 · Tự điền'),
-          h('span', { class: 'small muted' }, code === 'en' ? 'Gõ lại từ còn thiếu · Enter chuyển ô' : 'Nhập lại từ còn thiếu · Enter chuyển ô')
-        ),
-        built2.box
-      ),
-      hintDetails
-    );
-    p2Slot.hidden = false;
-    stage = 2;
-    notify();
-    setTimeout(() => {
-      if (inputs2[0]) inputs2[0].focus();
-    }, 60);
+    buildPart2(true);
     return { ok: ok1, total: sels.length };
   }
 
   function completePart2() {
+    if (mode === 'select') return { ok: ok1, total: sels.length, ok1 };
     if (stage !== 2) return { ok: ok2, total: inputs2.length, ok1 };
     ok2 = 0;
     inputs2.forEach((inp) => {
@@ -15363,18 +15378,26 @@ function createTwoPartFill(code, fillObj, opts) {
       return true;
     },
     buttonLabel() {
+      if (mode !== 'both') return 'Kiểm tra';
       return stage === 1 ? 'Kiểm tra Phần 1 (Chọn từ)' : 'Kiểm tra Phần 2 (Tự điền)';
     },
+    mode,
     getExpectedList() {
-      return sels.map((s) => s.dataset.ok);
+      return (mode === 'type' ? inputs2 : sels).map((s) => s.dataset.ok);
     },
     getScores() {
-      return { ok1, ok2, total: sels.length };
+      return { ok1, ok2, total: mode === 'type' ? inputs2.length : sels.length };
     },
     completePart1,
     completePart2,
     get firstInput() { return inputs2[0] || null; }
   };
+
+  if (mode === 'type') {
+    p1Panel.hidden = true;
+    buildPart2(true);
+    part1Notice.hidden = true;
+  }
 
   return api;
 }
@@ -15984,7 +16007,9 @@ function lessonView(t, i, opts = null) {
       gradeFn = () => ({ correct: typedOn() ? normEn(typed.value) === normEn(ex.tokens.join(' ')) : joined(chosen.map((c) => c.t)) === joined(ex.tokens), expected: ex.text });
       setTimeout(draw);
     } else if (ex.type === 'fill') {
+      if (!ex.fillMode) ex.fillMode = Math.random() < 0.5 ? 'select' : 'type';
       const twoPart = createTwoPartFill(code, ex.fill, {
+        mode: ex.fillMode,
         onStateChange: (api) => {
           btn.textContent = api.buttonLabel();
           update();
@@ -15994,7 +16019,7 @@ function lessonView(t, i, opts = null) {
       const fillTitle = ex.fill.title ? ex.fill.title.trim() : '';
       body = h('div', { class: 'stack' },
         h('div', { class: 'row', style: { gap: '6px', alignItems: 'center', flexWrap: 'wrap' } },
-          h('p', { class: 'label', style: { margin: 0 } }, '✍️ Kỹ năng Viết · Điền từ vào email công việc (2 phần)')
+          h('p', { class: 'label', style: { margin: 0 } }, '✍️ Kỹ năng Viết · ' + (ex.fillMode === 'select' ? 'Chọn từ thích hợp điền vào đoạn văn' : 'Điền từ vào đoạn văn (có từ gợi ý)'))
         ),
         fillTitle ? h('p', { class: 'small muted', style: { margin: 0 } }, fillTitle) : null,
         twoPart.el
@@ -16005,7 +16030,7 @@ function lessonView(t, i, opts = null) {
         if (twoPart.stage === 1) {
           twoPart.completePart1();
           fb.replaceChildren();
-          return true;
+          return twoPart.mode !== 'select';
         }
         return false;
       };
@@ -16017,7 +16042,7 @@ function lessonView(t, i, opts = null) {
           correct: r2.ok === r2.total,
           ok: r2.ok,
           expected: twoPart.getExpectedList().join(' · '),
-          note: 'Phần 1 (Chọn từ): ' + sc.ok1 + '/' + r2.total + ' · Phần 2 (Tự điền): ' + r2.ok + '/' + r2.total
+          note: twoPart.mode === 'select' ? 'Chọn từ: ' + r2.ok + '/' + r2.total : twoPart.mode === 'type' ? 'Tự điền: ' + r2.ok + '/' + r2.total : 'Phần 1 (Chọn từ): ' + sc.ok1 + '/' + r2.total + ' · Phần 2 (Tự điền): ' + r2.ok + '/' + r2.total
         };
       };
     } else if (ex.type === 'speak') {
