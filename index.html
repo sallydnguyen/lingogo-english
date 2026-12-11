@@ -1691,9 +1691,11 @@ function buildCurriculumSections(code, d) {
   }).filter((s) => s.topics.length > 0);
 }
 let subjectsOpen = false;
-const fresh = () => ({ v: 2, name: '', goal: 15, lang: 'en', enCat: 'all', enUnit: 'all', zhCat: 'hsk1', jaCat: 'n5', onboarding: null, days: {}, dl: {}, pv: {}, srs: {}, lessons: {}, spoken: {}, written: {}, fill: {}, gq: {}, catExams: {}, studySec: { d: 0, s: 0 }, en_crash30: {}, dictation: {}, dictationErrors: {}, ach: {}, del: {}, delAll: 0, t: 0 });
+const fresh = () => ({ v: 2, name: '', goal: 5, lang: 'en', enCat: 'all', enUnit: 'all', zhCat: 'hsk1', jaCat: 'n5', onboarding: null, days: {}, dl: {}, pv: {}, srs: {}, lessons: {}, spoken: {}, written: {}, fill: {}, gq: {}, catExams: {}, studySec: { d: 0, s: 0 }, en_crash30: {}, dictation: {}, dictationErrors: {}, ach: {}, del: {}, delAll: 0, t: 0 });
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) { /* bị chặn lưu trữ */ }
+// Chuyển các mục tiêu cũ không còn hỗ trợ (ví dụ 10 phút) về mức tối thiểu 5 phút.
+if (![5, 15, 30].includes(Number(S.goal))) S.goal = 5;
 S.lang = 'en';
 const SYNC = { ref: null, timer: 0, seen: -1 };
 function save() {
@@ -1976,7 +1978,7 @@ function getDaySchedule(d = todayN()) {
 }
 
 function goal(code = S.lang, d = todayN()) {
-  const base = Math.max(5, S.goal || 15);
+  const base = Math.max(5, S.goal || 5);
   if (S.smartSchedule === false) return base;
   const sch = getDaySchedule(d);
   if (!sch || !sch.goals || !sch.goals[code]) return base;
@@ -5123,7 +5125,7 @@ function pickView() {
 function welcomeView() {
   setTabs(false);
   const name = h('input', { type: 'text', id: 'name', placeholder: 'Ví dụ: Sally', maxlength: '30', autocomplete: 'given-name' });
-  let goal = Math.max(5, S.goal || 15);
+  let goal = Math.max(5, S.goal || 5);
   const goals = h('div', { class: 'options' });
   let start;
   const draw = () => {
