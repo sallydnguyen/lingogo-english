@@ -15,8 +15,17 @@ function Write-Log([string]$Message) {
 }
 
 function Invoke-Git([string[]]$Arguments) {
-    & git -C $Repository @Arguments 2>$null | Out-Null
-    $exitCode = $LASTEXITCODE
+    $previousPreference = $ErrorActionPreference
+    try {
+        # Git writes harmless progress messages to stderr; do not let PowerShell
+        # turn those messages into exceptions before the process exit code is read.
+        $ErrorActionPreference = 'Continue'
+        & git -C $Repository @Arguments 2>$null | Out-Null
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousPreference
+    }
     if ($exitCode -ne 0) {
         throw "git $($Arguments -join ' ') failed with exit code $exitCode."
     }
