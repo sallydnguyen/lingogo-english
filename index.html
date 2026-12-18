@@ -15347,6 +15347,7 @@ function createTwoPartFill(code, fillObj, opts) {
     el,
     get stage() { return stage; },
     isReady() {
+      if (stage === 0) return false;
       if (stage === 1) return activeInputs.length > 0 && activeInputs.every((s) => s.value);
       if (stage === 2) return activeInputs.length > 0 && activeInputs.every((x) => x.value.trim().length > 0);
       return true;
@@ -15996,30 +15997,22 @@ function lessonView(t, i, opts = null) {
       const fillTitle = ex.fill.title ? ex.fill.title.trim() : '';
       body = h('div', { class: 'stack' },
         h('div', { class: 'row', style: { gap: '6px', alignItems: 'center', flexWrap: 'wrap' } },
-          h('p', { class: 'label', style: { margin: 0 } }, '✍️ Kỹ năng Viết · Điền từ vào email công việc (2 phần)')
+          h('p', { class: 'label', style: { margin: 0 } }, '✍️ Kỹ năng Viết · Điền từ vào email công việc')
         ),
         fillTitle ? h('p', { class: 'small muted', style: { margin: 0 } }, fillTitle) : null,
         twoPart.el
       );
       btn.textContent = twoPart.buttonLabel();
       ready = () => twoPart.isReady();
-      onCheck = () => {
-        if (twoPart.stage === 1) {
-          twoPart.completePart1();
-          fb.replaceChildren();
-          return true;
-        }
-        return false;
-      };
-      after = () => { twoPart.completePart2(); };
+      onCheck = () => false;
+      after = () => {};
       gradeFn = () => {
-        const sc = twoPart.getScores();
-        const r2 = twoPart.completePart2();
+        const r2 = twoPart.completeCurrent();
         return {
           correct: r2.ok === r2.total,
           ok: r2.ok,
           expected: twoPart.getExpectedList().join(' · '),
-          note: 'Phần 1 (Chọn từ): ' + sc.ok1 + '/' + r2.total + ' · Phần 2 (Tự điền): ' + r2.ok + '/' + r2.total
+          note: (r2.mode === 'choice' ? 'Chọn từ' : 'Tự điền từ') + ': ' + r2.ok + '/' + r2.total
         };
       };
     } else if (ex.type === 'speak') {
@@ -17574,18 +17567,10 @@ function fillBlock(t) {
     res.replaceChildren();
     let checkBtn = null, retryBtn = null;
     const handleCheck = () => {
-      if (twoPart.stage === 1) {
-        if (!twoPart.isReady()) { toast('Bạn chưa chọn hết các chỗ trống ở Phần 1.'); return; }
-        twoPart.completePart1();
-        checkBtn.textContent = twoPart.buttonLabel();
-        checkBtn.disabled = !twoPart.isReady();
-        retryBtn.hidden = false;
-        return;
-      }
-      if (twoPart.stage === 2) {
-        if (!twoPart.isReady()) { toast('Bạn chưa điền hết các chỗ trống ở Phần 2.'); return; }
-        const sc = twoPart.getScores();
-        const r2 = twoPart.completePart2();
+      if (twoPart.stage === 0) { toast('Hãy chọn cách làm trước.'); return; }
+      if (twoPart.stage === 1 || twoPart.stage === 2) {
+        if (!twoPart.isReady()) { toast(twoPart.stage === 1 ? 'Bạn chưa chọn hết các chỗ trống.' : 'Bạn chưa điền hết các chỗ trống.'); return; }
+        const r2 = twoPart.completeCurrent();
         if (r2.ok >= parseInt(S.fill[key] || '0', 10)) {
           S.fill[key] = r2.ok + '/' + r2.total; // lưu kết quả tốt nhất dạng "4/5"
           bestChip.textContent = uiTr('Tốt nhất ' + S.fill[key]);
@@ -17598,8 +17583,8 @@ function fillBlock(t) {
         retryBtn.hidden = false;
         res.replaceChildren(
           h('div', { class: 'feedback ' + (r2.ok === r2.total ? 'ok' : 'no') },
-            h('strong', {}, r2.ok === r2.total ? 'Hoàn thành xuất sắc!' : 'Phần 2 (Tự điền): ' + r2.ok + '/' + r2.total + ' chỗ đúng'),
-            h('p', { class: 'small', style: { margin: 0 } }, 'Phần 1 (Chọn từ): ' + sc.ok1 + '/' + r2.total + ' · Phần 2 (Tự điền): ' + r2.ok + '/' + r2.total + (r2.ok < r2.total ? ' · Ô đỏ là chỗ cần sửa.' : ''))
+            h('strong', {}, r2.ok === r2.total ? 'Hoàn thành xuất sắc!' : (r2.mode === 'choice' ? 'Chọn từ' : 'Tự điền từ') + ': ' + r2.ok + '/' + r2.total + ' chỗ đúng'),
+            h('p', { class: 'small', style: { margin: 0 } }, (r2.mode === 'choice' ? 'Chọn từ' : 'Tự điền từ') + ': ' + r2.ok + '/' + r2.total + (r2.ok < r2.total ? ' · Ô đỏ là chỗ cần sửa.' : ''))
           ),
           fillReveal(code, t.fill, t.id)
         );
@@ -17624,7 +17609,7 @@ function fillBlock(t) {
   renderRun();
   return h('div', { class: 'stack' },
     h('div', { class: 'row between' },
-      h('h3', {}, code === 'en' ? 'Điền từ vào email (2 phần)' : 'Điền từ vào hội thoại (2 phần)'),
+      h('h3', {}, code === 'en' ? 'Điền từ vào email' : 'Điền từ vào hội thoại'),
       bestChip
     ),
     slot
