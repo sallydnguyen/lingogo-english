@@ -15859,8 +15859,19 @@ function openCategoryExamSelector(code, catObj, topics) {
 
 function startCategoryExam(code, catObj, topics, examOpts = null) {
   if (!examOpts || !examOpts.directStart) {
-    openCategoryExamSelector(code, catObj, topics);
-    return;
+    const catalog = getCategoryExamCatalog(catObj, topics);
+    examOpts = {
+      directStart: true,
+      remix: true,
+      variantMeta: {
+        variantIdx: -1,
+        totalVariants: catalog.length,
+        icon: '🎲',
+        mode: 'balanced',
+        name: 'Đề tổng hợp ngẫu nhiên',
+        subtitle: 'Tổng hợp câu hỏi mới từ toàn bộ bài học'
+      }
+    };
   }
   const variantMeta = examOpts.variantMeta || getCategoryExamCatalog(catObj, topics)[0];
   const remix = !!examOpts.remix;
