@@ -15266,27 +15266,12 @@ function buildFillTypedInputs(code, fill, onChange, onEnter) {
 
 function createTwoPartFill(code, fillObj, opts) {
   opts = opts || {};
-  let stage = 1; // 1 = chọn từ, 2 = tự điền, 3 = đã hoàn thành cả 2 phần
-  let ok1 = 0, ok2 = 0;
+  // Người học chọn một cách làm; không phải hoàn thành cả hai cách cho cùng một bài.
+  let stage = 0; // 0 = chọn cách làm, 1 = chọn từ, 2 = tự điền, 3 = đã chấm
+  let activeInputs = [], activeMode = '', activeOk = 0;
 
   const notify = () => { if (opts.onStateChange) opts.onStateChange(api); };
-  const p1StageBadge = h('span', { class: 'fill-stage-badge' }, 'Phần 1/2 · Chọn từ');
-  const { box: box1, sels } = buildFillInputs(code, fillObj, notify);
-
-  const p1Panel = h('div', { class: 'panel stack', style: { gap: '8px' } },
-    h('div', { class: 'fill-stage-head' },
-      p1StageBadge,
-      h('span', { class: 'small muted' }, sels.length + ' chỗ trống')
-    ),
-    box1
-  );
-
-  // Sau khi xong Phần 1, thu gọn Phần 1 vào details mặc định đóng để tránh lộ đáp án khi tự điền ở Phần 2
-  const p1ReviewSummary = h('summary', { class: 'guide-summary row between', style: { cursor: 'pointer', alignItems: 'center', gap: '8px' } });
-  const p1ReviewBox = h('details', { class: 'panel', hidden: true }, p1ReviewSummary);
-
-  const p2Slot = h('div', { class: 'stack', style: { gap: '10px' }, hidden: true });
-  let inputs2 = [];
+  const workSlot = h('div', { class: 'stack', style: { gap: '10px' }, hidden: true });
 
   const transEl = fillObj.trans
     ? h('details', {},
@@ -15294,118 +15279,92 @@ function createTwoPartFill(code, fillObj, opts) {
         h('p', { class: 'small muted', 'data-no-i18n': '1', style: { marginTop: '6px', lineHeight: 1.5 } }, fillObj.trans))
     : null;
 
-  const part1Notice = h('div', { class: 'feedback', hidden: true });
+  const modePicker = h('div', { class: 'panel stack', style: { gap: '10px' } },
+    h('strong', {}, 'Chọn một cách làm'),
+    h('p', { class: 'small muted', style: { margin: 0 } }, 'Bạn chỉ cần hoàn thành một trong hai hình thức bên dưới.'),
+    h('div', { class: 'row', style: { gap: '10px', flexWrap: 'wrap' } },
+      h('button', { type: 'button', class: 'primary', onclick: () => startMode('choice') }, '✓ Chọn từ'),
+      h('button', { type: 'button', class: 'ghost', onclick: () => startMode('typed') }, '✍️ Tự điền từ')
+    )
+  );
 
   const el = h('div', { class: 'stack', style: { gap: '10px' } },
-    p1Panel,
-    p1ReviewBox,
-    part1Notice,
-    p2Slot,
+    modePicker,
+    workSlot,
     transEl
   );
 
-  function completePart1() {
-    if (stage !== 1) return { ok: ok1, total: sels.length };
-    ok1 = 0;
-    sels.forEach((s) => {
-      s.disabled = true;
-      const right = s.value === s.dataset.ok;
-      if (right) ok1++;
-      s.classList.add(right ? 'right' : 'wrong');
-      if (!right && s._ansEl) s._ansEl.hidden = false;
-    });
-
-    p1Panel.hidden = true;
-    p1ReviewBox.open = false;
-    p1ReviewSummary.replaceChildren(
-      h('span', { class: 'row', style: { gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
-        h('span', { class: 'fill-stage-badge done' }, '✓ Phần 1 (Chọn từ): ' + ok1 + '/' + sels.length),
-        ok1 < sels.length ? h('span', { class: 'small muted' }, 'Bấm để xem lại chỗ sai') : null
-      ),
-      h('span', { class: 'small muted' }, 'Xem lại ', h('span', { class: 'guide-arrow' }, '▾'))
-    );
-    p1ReviewBox.replaceChildren(
-      p1ReviewSummary,
-      h('div', { style: { marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--line)' } }, box1)
-    );
-    p1ReviewBox.hidden = false;
-
-    part1Notice.className = 'feedback ' + (ok1 === sels.length ? 'ok' : 'no');
-    part1Notice.replaceChildren(
-      h('strong', {}, '✓ Hoàn thành Phần 1 (Chọn từ): ' + ok1 + '/' + sels.length + ' chỗ đúng'),
-      h('p', { class: 'small', style: { margin: 0 } }, 'Đã hiển thị lại bài ở Phần 2 bên dưới — giờ bạn hãy tự điền từ vào chỗ trống nhé!')
-    );
-    part1Notice.hidden = false;
-
-    const built2 = buildFillTypedInputs(code, fillObj, notify, opts.onEnterSubmit);
-    inputs2 = built2.inputs;
-    const hints = shuffle(inputs2.map((x) => x.dataset.ok));
-    const hintDetails = hints.length
-      ? h('details', {},
-          h('summary', { class: 'small muted' }, '💡 Gợi ý các từ cần điền (' + hints.length + ' từ — khi quên)'),
-          h('div', { class: 'fill-hint-chips' }, ...hints.map((w) => h('span', { class: 'fill-hint-chip', lang: LANGS[code].lang }, w))))
-      : null;
-
-    p2Slot.replaceChildren(
+  function startMode(mode) {
+    activeMode = mode;
+    stage = mode === 'choice' ? 1 : 2;
+    modePicker.hidden = true;
+    const built = mode === 'choice'
+      ? buildFillInputs(code, fillObj, notify)
+      : buildFillTypedInputs(code, fillObj, notify, opts.onEnterSubmit);
+    activeInputs = mode === 'choice' ? built.sels : built.inputs;
+    const modeLabel = mode === 'choice' ? 'Chọn từ' : 'Tự điền từ';
+    const hintDetails = mode === 'typed' ? h('details', {},
+      h('summary', { class: 'small muted' }, '💡 Gợi ý các từ cần điền (' + activeInputs.length + ' từ — khi quên)'),
+      h('div', { class: 'fill-hint-chips' }, ...shuffle(activeInputs.map((x) => x.dataset.ok)).map((w) => h('span', { class: 'fill-hint-chip', lang: LANGS[code].lang }, w)))) : null;
+    workSlot.replaceChildren(
       h('div', { class: 'panel stack', style: { gap: '8px', borderColor: 'var(--teal)' } },
         h('div', { class: 'fill-stage-head' },
-          h('span', { class: 'fill-stage-badge' }, '✍️ Phần 2/2 · Tự điền'),
-          h('span', { class: 'small muted' }, code === 'en' ? 'Gõ lại từ còn thiếu · Enter chuyển ô' : 'Nhập lại từ còn thiếu · Enter chuyển ô')
+          h('span', { class: 'fill-stage-badge' }, (mode === 'choice' ? '✓ ' : '✍️ ') + modeLabel),
+          h('span', { class: 'small muted' }, mode === 'typed' ? 'Gõ từ còn thiếu · Enter chuyển ô' : activeInputs.length + ' chỗ trống')
         ),
-        built2.box
+        built.box
       ),
       hintDetails
     );
-    p2Slot.hidden = false;
-    stage = 2;
+    workSlot.hidden = false;
     notify();
-    setTimeout(() => {
-      if (inputs2[0]) inputs2[0].focus();
-    }, 60);
-    return { ok: ok1, total: sels.length };
+    if (mode === 'typed') setTimeout(() => { if (activeInputs[0]) activeInputs[0].focus(); }, 60);
   }
 
-  function completePart2() {
-    if (stage !== 2) return { ok: ok2, total: inputs2.length, ok1 };
-    ok2 = 0;
-    inputs2.forEach((inp) => {
+  function completeCurrent() {
+    if (stage !== 1 && stage !== 2) return { ok: activeOk, total: activeInputs.length, mode: activeMode };
+    activeOk = 0;
+    activeInputs.forEach((inp) => {
       inp.disabled = true;
-      const right = normFillAnswer(code, inp.value) === normFillAnswer(code, inp.dataset.ok);
-      if (right) ok2++;
+      const right = stage === 1
+        ? inp.value === inp.dataset.ok
+        : normFillAnswer(code, inp.value) === normFillAnswer(code, inp.dataset.ok);
+      if (right) activeOk++;
       inp.classList.add(right ? 'right' : 'wrong');
       if (!right && inp._ansEl) inp._ansEl.hidden = false;
     });
     stage = 3;
-    part1Notice.hidden = true;
-    const p2Badge = p2Slot.querySelector('.fill-stage-badge');
-    if (p2Badge) {
-      p2Badge.classList.add('done');
-      p2Badge.textContent = uiTr((ok2 === inputs2.length ? '✓ ' : '') + 'Phần 2 (Tự điền): ' + ok2 + '/' + inputs2.length);
+    const badge = workSlot.querySelector('.fill-stage-badge');
+    if (badge) {
+      badge.classList.add('done');
+      badge.textContent = uiTr((activeOk === activeInputs.length ? '✓ ' : '') + (activeMode === 'choice' ? 'Chọn từ' : 'Tự điền từ') + ': ' + activeOk + '/' + activeInputs.length);
     }
     notify();
-    return { ok: ok2, total: inputs2.length, ok1 };
+    return { ok: activeOk, total: activeInputs.length, mode: activeMode };
   }
 
   const api = {
     el,
     get stage() { return stage; },
     isReady() {
-      if (stage === 1) return sels.length > 0 && sels.every((s) => s.value);
-      if (stage === 2) return inputs2.length > 0 && inputs2.every((x) => x.value.trim().length > 0);
+      if (stage === 1) return activeInputs.length > 0 && activeInputs.every((s) => s.value);
+      if (stage === 2) return activeInputs.length > 0 && activeInputs.every((x) => x.value.trim().length > 0);
       return true;
     },
     buttonLabel() {
-      return stage === 1 ? 'Kiểm tra Phần 1 (Chọn từ)' : 'Kiểm tra Phần 2 (Tự điền)';
+      if (stage === 0) return 'Chọn cách làm trước';
+      return 'Kiểm tra (' + (activeMode === 'choice' ? 'Chọn từ' : 'Tự điền từ') + ')';
     },
     getExpectedList() {
-      return sels.map((s) => s.dataset.ok);
+      return activeInputs.map((s) => s.dataset.ok);
     },
     getScores() {
-      return { ok1, ok2, total: sels.length };
+      return { ok: activeOk, total: activeInputs.length, mode: activeMode };
     },
-    completePart1,
-    completePart2,
-    get firstInput() { return inputs2[0] || null; }
+    completeCurrent,
+    completePart1: completeCurrent,
+    completePart2: completeCurrent,
+    get firstInput() { return activeInputs[0] || null; }
   };
 
   return api;
