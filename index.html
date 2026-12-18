@@ -15765,23 +15765,24 @@ function openCategoryExamSelector(code, catObj, topics) {
   const doneTopics = topics.filter((t) => topicDone(t)).length;
   const lvLabel = catObj.level || catObj.short || catObj.name;
   const scoreMap = S.catExams || {};
+  const examText = (vi, en) => getUiLang() === 'en' ? en : vi;
 
   const wrap = h('div', { class: 'stack-lg', style: { gap: '12px' } },
     h('div', { class: 'topbar' },
-      h('button', { class: 'ghost', onclick: () => go('home') }, '← Quay lại'),
-      h('span', { class: 'muted small grow' }, 'Kiểm tra vượt cấp · ' + lvLabel),
+      h('button', { class: 'ghost', onclick: () => go('home') }, examText('← Quay lại', '← Back')),
+      h('span', { class: 'muted small grow' }, examText('Kiểm tra vượt cấp · ', 'Over-level inspection · ') + lvLabel),
       feedbackBtn({ mode: 'lesson', topicId: 'cat-' + catObj.id, topicTitle: 'Bộ đề vượt cấp ' + lvLabel })
     ),
     h('div', { class: 'panel stack', style: { gap: '8px', background: 'rgba(180,83,9,.06)', border: '1.5px solid rgba(180,83,9,.3)' } },
       h('div', { class: 'row between', style: { alignItems: 'center', flexWrap: 'wrap', gap: '8px' } },
         h('div', { style: { flex: '1 1 210px', minWidth: 0 } },
-          h('h1', { style: { fontSize: '1.22rem', margin: 0 } }, '🚀 Bộ Đề Vượt Cấp · ' + lvLabel),
-          h('p', { class: 'small muted', style: { margin: '3px 0 0 0' } }, catObj.name + ' · ' + doneTopics + '/' + topics.length + ' bài đã học')
+          h('h1', { style: { fontSize: '1.22rem', margin: 0 } }, examText('🚀 Bộ Đề Vượt Cấp · ', '🚀 Over-level Exam Pack · ') + lvLabel),
+          h('p', { class: 'small muted', style: { margin: '3px 0 0 0' } }, uiTr(catObj.name) + ' · ' + doneTopics + '/' + topics.length + examText(' bài đã học', ' lessons studied'))
         ),
         h('span', { class: lvChipClass(catObj.level || catObj.short) }, catObj.level || catObj.short)
       ),
       h('p', { class: 'small', style: { margin: 0, lineHeight: 1.45 } },
-        'Mỗi đề tuyển chọn & kết hợp câu hỏi từ vựng, nghe hội thoại, tình huống, điền cấu trúc câu và viết từ toàn bộ ' + topics.length + ' bài học trong cấp này. Đạt ≥ 80% ở bất kỳ đề nào để pass 100%.'
+        examText('Mỗi đề tuyển chọn & kết hợp câu hỏi từ vựng, nghe hội thoại, tình huống, điền cấu trúc câu và viết từ toàn bộ ', 'Each exam selects and combines vocabulary, dialogue listening, situations, sentence completion, and writing questions from all ') + topics.length + examText(' bài học trong cấp này. Đạt ≥ 80% ở bất kỳ đề nào để pass 100%.', ' lessons at this level. Score 80% or more on any exam to pass 100%.')
       ),
       h('button', {
         type: 'button',
@@ -15799,10 +15800,10 @@ function openCategoryExamSelector(code, catObj, topics) {
             subtitle: 'Tổng hợp câu hỏi mới từ toàn bộ bài học'
           }
         })
-      }, '🎲 Thi ngay · Tạo Đề Ngẫu Nhiên')
+      }, examText('🎲 Thi ngay · Tạo Đề Ngẫu Nhiên', '🎲 Start Now · Generate Random Exam'))
     ),
     h('div', { class: 'acc-toolbar' },
-      h('span', { class: 'small muted', style: { fontWeight: 600 } }, '📚 ' + catalog.length + ' bộ đề cố định theo chuyên đề (ít trùng lặp)'),
+      h('span', { class: 'small muted', style: { fontWeight: 600 } }, '📚 ' + catalog.length + examText(' bộ đề cố định theo chuyên đề (ít trùng lặp)', ' fixed topic-based exam packs (minimal overlap)')),
       makeToggleAllBtn(() => wrap, 'details.cat-exam-acc')
     ),
     ...catalog.map((v, idx) => {
@@ -15811,12 +15812,12 @@ function openCategoryExamSelector(code, catObj, topics) {
       const sk = catExamScoreKey(code, catObj, v.variantIdx);
       const rec = scoreMap[sk];
       const skillChips = [
-        sum.bySkill.vocab ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '📚 ' + sum.bySkill.vocab + ' Từ vựng') : null,
-        sum.bySkill.listen ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '🎧 ' + sum.bySkill.listen + ' Nghe') : null,
-        sum.bySkill.quiz ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '📖 ' + sum.bySkill.quiz + ' Tình huống') : null,
-        sum.bySkill.cloze ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '🧩 ' + sum.bySkill.cloze + ' Điền câu') : null,
-        sum.bySkill.order ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '✍️ ' + sum.bySkill.order + ' Sắp xếp câu') : null,
-        sum.bySkill.fill ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '✉️ ' + sum.bySkill.fill + ' Điền Email') : null
+        sum.bySkill.vocab ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '📚 ' + sum.bySkill.vocab + examText(' Từ vựng', ' Vocabulary')) : null,
+        sum.bySkill.listen ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '🎧 ' + sum.bySkill.listen + examText(' Nghe', ' Listening')) : null,
+        sum.bySkill.quiz ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '📖 ' + sum.bySkill.quiz + examText(' Tình huống', ' Situations')) : null,
+        sum.bySkill.cloze ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '🧩 ' + sum.bySkill.cloze + examText(' Điền câu', ' Sentence completion')) : null,
+        sum.bySkill.order ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '✍️ ' + sum.bySkill.order + examText(' Sắp xếp câu', ' Sentence ordering')) : null,
+        sum.bySkill.fill ? h('span', { class: 'chip', style: { fontSize: '.74rem' } }, '✉️ ' + sum.bySkill.fill + examText(' Điền Email', ' Email completion')) : null
       ].filter(Boolean);
       const previewTopics = sum.topicTitles.slice(0, 4).join(', ') + (sum.usedTopicsCount > 4 ? '… (+' + (sum.usedTopicsCount - 4) + ' bài)' : '');
 
@@ -15824,16 +15825,16 @@ function openCategoryExamSelector(code, catObj, topics) {
         cls: 'acc-card cat-exam-acc',
         iconEl: v.icon,
         title: v.name,
-        subtitle: `${sum.count} câu chọn lọc từ ${sum.usedTopicsCount}/${topics.length} chủ đề · ${v.subtitle}`,
+        subtitle: getUiLang() === 'en' ? `${sum.count} selected questions from ${sum.usedTopicsCount}/${topics.length} topics · ${v.subtitle}` : `${sum.count} câu chọn lọc từ ${sum.usedTopicsCount}/${topics.length} chủ đề · ${v.subtitle}`,
         defaultOpen: idx === 0,
         chips: [
           rec && rec.best != null
             ? h('span', { class: 'chip ' + (rec.best >= 80 ? 'good' : ''), style: { fontSize: '.74rem', fontWeight: 700 } }, (rec.best >= 80 ? '🏆 ' : 'Đã thử ') + rec.best + '%')
-            : h('span', { class: 'chip', style: { fontSize: '.74rem', fontWeight: 700 } }, sum.count + ' câu')
+            : h('span', { class: 'chip', style: { fontSize: '.74rem', fontWeight: 700 } }, sum.count + examText(' câu', ' questions'))
         ],
         body: [
           h('div', { class: 'row wrap', style: { gap: '6px' } }, ...skillChips),
-          h('p', { class: 'small muted', style: { margin: 0, fontSize: '.8rem', lineHeight: 1.4 } }, '📌 Phạm vi bài học: ' + previewTopics),
+          h('p', { class: 'small muted', style: { margin: 0, fontSize: '.8rem', lineHeight: 1.4 } }, examText('📌 Phạm vi bài học: ', '📌 Lesson coverage: ') + previewTopics),
           rec && rec.tries ? h('p', { class: 'small muted', style: { margin: 0, fontSize: '.78rem' } }, `Đã làm ${rec.tries} lần · Điểm cao nhất: ${rec.best}%`) : null,
           h('div', { class: 'row wrap', style: { gap: '8px', marginTop: '2px' } },
             h('button', {
@@ -15841,13 +15842,13 @@ function openCategoryExamSelector(code, catObj, topics) {
               class: 'primary',
               style: { flex: '1 1 170px' },
               onclick: () => startCategoryExam(code, catObj, topics, { directStart: true, variantMeta: v })
-            }, '▶ Thi ' + (v.name.split('·')[0] || 'đề này').trim()),
+            }, getUiLang() === 'en' ? '▶ Start Test ' + (idx + 1) : '▶ Thi ' + (v.name.split('·')[0] || 'đề này').trim()),
             h('button', {
               type: 'button',
               class: 'ghost',
               style: { flex: '1 1 160px', border: '1.5px solid var(--line)' },
               onclick: () => startCategoryExam(code, catObj, topics, { directStart: true, variantMeta: v, remix: true })
-            }, '🔄 Đổi đề & Thi')
+            }, examText('🔄 Đổi đề & Thi', '🔄 Change Test & Start'))
           )
         ]
       });
