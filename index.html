@@ -16325,16 +16325,20 @@ function lessonView(t, i, opts = null) {
     const secToday = getTodayStudySec();
     const minToday = xpOf(todayN(), code);
     const todayTimeSummary = minToday > 0 ? (minToday + '/' + goal() + ' phút') : (secToday > 0 ? ('0/' + goal() + ' phút (' + secToday + 's)') : ('0/' + goal() + ' phút'));
+    const resultEn = getUiLang() === 'en';
+    const todayResultSummary = resultEn
+      ? (minToday > 0 ? (minToday + '/' + goal() + ' min') : (secToday > 0 ? ('0/' + goal() + ' min (' + secToday + 's)') : ('0/' + goal() + ' min')))
+      : todayTimeSummary;
     mount(h('div', { class: 'panel stack center', style: { marginTop: '24px' } },
       h('p', { class: 'label' }, topicLabel(t)),
-      h('h1', {}, correct === total ? 'Không sai câu nào!' : 'Xong bài rồi!'),
-      h('p', {}, h('b', {}, correct + '/' + total + ' câu đúng (' + pct + '%)'), CURRENT_LESSON_SEC > 0 ? (' · ⏱ ' + formatStudyDuration(CURRENT_LESSON_SEC)) : (xp > 0 ? (' · +' + xp + ' phút') : '')),
+      h('h1', {}, resultEn ? (correct === total ? 'Perfect score!' : 'Lesson complete!') : (correct === total ? 'Không sai câu nào!' : 'Xong bài rồi!')),
+      h('p', {}, h('b', {}, correct + '/' + total + (resultEn ? ' questions correct' : ' câu đúng') + ' (' + pct + '%)'), CURRENT_LESSON_SEC > 0 ? (' · ⏱ ' + formatStudyDuration(CURRENT_LESSON_SEC)) : (xp > 0 ? (' · +' + xp + (resultEn ? ' min' : ' phút')) : '')),
       passedCatExam && h('div', {
         class: 'feedback ok',
         style: { width: '100%', textAlign: 'center', margin: '4px 0' }
       },
-        h('strong', {}, '🏆 Đạt ' + pct + '% (≥ 80%) · Pass 100% chuyên đề ' + (catExam.catObj.level || catExam.catObj.short) + '!'),
-        h('p', { class: 'small', style: { margin: '4px 0 0 0' } }, 'Đã mở khóa & đánh dấu hoàn thành toàn bộ ' + catExam.topics.length + '/' + catExam.topics.length + ' chủ đề (' + filledTopicCount + ' chủ đề mới · ' + filledCount + ' bài học).')
+        h('strong', {}, resultEn ? ('🏆 Scored ' + pct + '% (≥ 80%) · Passed 100% of level ' + (catExam.catObj.level || catExam.catObj.short) + '!') : ('🏆 Đạt ' + pct + '% (≥ 80%) · Pass 100% chuyên đề ' + (catExam.catObj.level || catExam.catObj.short) + '!')),
+        h('p', { class: 'small', style: { margin: '4px 0 0 0' } }, resultEn ? ('Unlocked and marked all ' + catExam.topics.length + '/' + catExam.topics.length + ' topics complete (' + filledTopicCount + ' new topics · ' + filledCount + ' lessons).') : ('Đã mở khóa & đánh dấu hoàn thành toàn bộ ' + catExam.topics.length + '/' + catExam.topics.length + ' chủ đề (' + filledTopicCount + ' chủ đề mới · ' + filledCount + ' bài học).'))
       ),
       catExam && !passedCatExam && h('div', {
         class: 'feedback',
@@ -16357,7 +16361,7 @@ function lessonView(t, i, opts = null) {
         h('strong', {}, '💡 Đạt ' + pct + '% — Cần từ 80% trở lên để hoàn thành 100% cả chủ đề'),
         h('p', { class: 'small muted', style: { margin: '4px 0 0 0' } }, 'Bạn có thể làm lại bài Ôn tập cả chủ đề này hoặc học từng bài nhỏ bên dưới.')
       ),
-      h('p', {}, 'Hôm nay ' + LANGS[code].short + ': ' + todayTimeSummary + ' · chuỗi ' + streak(code) + ' ngày'),
+      h('p', {}, resultEn ? ('Today ' + LANGS[code].name + ': ' + todayResultSummary + ' · ' + streak(code) + '-day streak') : ('Hôm nay ' + LANGS[code].short + ': ' + todayTimeSummary + ' · chuỗi ' + streak(code) + ' ngày')),
       catExam && (() => {
         const list = getCategoryExamCatalog(catExam.catObj, catExam.topics);
         const curIdx = catExam.variantMeta && catExam.variantMeta.variantIdx >= 0 ? catExam.variantMeta.variantIdx : 0;
@@ -16372,7 +16376,7 @@ function lessonView(t, i, opts = null) {
             type: 'button',
             class: 'accent block',
             onclick: () => startCategoryExam(code, catExam.catObj, catExam.topics, { directStart: true, variantMeta: nextVar })
-          }, '🎲 Làm đề vượt cấp khác (' + (nextVar.name.split('·')[0] || 'Đề mới').trim() + ')'),
+          }, resultEn ? '🎲 Start another random level-up exam' : ('🎲 Làm đề vượt cấp khác (' + (nextVar.name.split('·')[0] || 'Đề mới').trim() + ')')),
           h('button', {
             type: 'button',
             class: 'ghost block',
@@ -16381,7 +16385,7 @@ function lessonView(t, i, opts = null) {
           }, '📋 Chọn trong bộ đề vượt cấp')
         );
       })(),
-      nx && h('button', { class: (catExam && !passedCatExam ? '' : 'primary ') + 'block', onclick: () => lessonView(nx.t, nx.i) }, 'Học bài tiếp theo'),
+      nx && h('button', { class: (catExam && !passedCatExam ? '' : 'primary ') + 'block', onclick: () => lessonView(nx.t, nx.i) }, resultEn ? 'Continue to next lesson' : 'Học bài tiếp theo'),
       h('button', { class: 'block', onclick: () => go('home') }, 'Về trang Học'),
       repeat && !catExam && h('button', {
         class: 'ghost mini block',
