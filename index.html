@@ -1377,7 +1377,7 @@ input.ielts-inline-input {
    Dữ liệu bài học nằm trong data/en.json và data/ielts_30day_listening.js,
    âm thanh thu sẵn nằm trong audio/ (audio/w*.json, audio/mail/, audio/listen/, audio/ielts/).
    ===================================================================== */
-const APP_BUILD_ID = '20261202-0245';
+const APP_BUILD_ID = '20261219-1100';
 const LANGS = {
   en: { label: 'English', vi: 'Tiếng Anh', short: 'Anh', folder: '', tts: 'en-US', rec: 'en-US', lang: 'en', cjk: false },
 };
@@ -8398,7 +8398,7 @@ function homeView(opts = {}) {
     topicsNode,
     catExamCard,
     metaFooterCard,
-    h('p', { class: 'small muted center', style: { margin: '12px 0', fontSize: '.76rem', opacity: .65 } }, 'Lingogo English v4.40 · Mục tiêu học 5 / 15 / 30 phút/ngày · 120 từ vựng mới')));
+    h('p', { class: 'small muted center', style: { margin: '12px 0', fontSize: '.76rem', opacity: .65 } }, 'Lingogo English v4.41 · Mục tiêu học 5 / 15 / 30 phút/ngày · 120 từ vựng mới')));
   if (_keepY != null) window.scrollTo(0, _keepY);
 }
 
@@ -17573,14 +17573,14 @@ function speakView() {
 function fillReveal(code, fill, tid) {
   const full = fill.text.replace(/\[\[(.+?)\]\]/g, (m, g) => g.split('|')[0]), lines = full.split('\n');
   const spoken = full.replace(/^[AB][：:]\s*/gm, '');
-  let mailSrc = fill.audio || (tid && !fill.src ? 'audio/mail/' + code + '-' + tid + '.mp3' : null);
+  let mailSrc = fill.noAudio ? null : (fill.audio || (tid && !fill.src ? 'audio/mail/' + code + '-' + tid + '.mp3' : null));
   if (mailSrc && mailSrc.startsWith('audio/')) {
     mailSrc = langPath(code, mailSrc);
   }
   const badgeLabel = '🎧 Giọng Studio người thật';
   return h('div', { class: 'panel stack', style: { gap: '8px' } },
     h('div', { class: 'row between', style: { alignItems: 'center' } },
-      h('p', { class: 'label', style: { margin: 0 } }, 'Email hoàn chỉnh'),
+      h('p', { class: 'label', style: { margin: 0 } }, 'Đoạn văn hoàn chỉnh'),
       mailSrc && h('span', { class: 'chip good', style: { fontSize: '.72rem', padding: '2px 8px' } }, badgeLabel)
     ),
     ...lines.map((ln) => ln.trim() && h('div', {}, h('p', { lang: LANGS[code].lang }, ln))),
