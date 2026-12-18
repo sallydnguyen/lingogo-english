@@ -2155,11 +2155,12 @@ async function loadLang(code) {
   const needExp = getUiLang() !== 'vi' && !EXPLAIN_READY;
   const expP = needExp ? ensureExplainDict() : Promise.resolve();
   if (!DATA[code]) {
-    const [d, levelOne, levelTwo, levelThree] = await Promise.all([getJSON(langPath(code, 'data/' + code + '.json')), code === 'en' ? getJSON('data/level1.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level2.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level3.json') : Promise.resolve(null), expP]);
-    [levelOne, levelTwo, levelThree].forEach((levelPack) => {
+    const [d, levelOne, levelTwo, levelThree, levelFour, levelFive, levelSix] = await Promise.all([getJSON(langPath(code, 'data/' + code + '.json')), code === 'en' ? getJSON('data/level1.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level2.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level3.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level4.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level5.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level6.json') : Promise.resolve(null), expP]);
+    const buildReadDiscoverTopic = (topic, index) => topic.vocab ? topic : { ...topic, pos: 1040 + index, category: 'b1', level: 'B1', phase: 'B1 · Read & Discover', sub: 'Khám phá chủ đề qua tiếng Anh', vocab: [{ w: topic.word, m: topic.word, d: 'a key word for this topic', ex: 'We learn about ' + topic.word + ' in this lesson.', exm: 'Chúng ta tìm hiểu về ' + topic.word + ' trong bài này.', id: topic.id + '-v1' }], quiz: [{ q: 'Which key word belongs to “' + topic.title + '”?', o: [topic.word, 'planet', 'festival'], a: 0, why: topic.word + ' is a key word for this topic.', id: topic.id + '-q1' }], speak: [], coach: [], fill: { text: 'This lesson is about [[' + topic.word + '|planet|festival]].', trans: 'Bài học này nói về ' + topic.word + '.' }, gram: [] };
+    [levelOne, levelTwo, levelThree, levelFour, levelFive, levelSix].forEach((levelPack) => {
       if (!levelPack || !Array.isArray(levelPack.topics)) return;
       const known = new Set(d.topics.map((topic) => topic.id));
-      d.topics.push(...levelPack.topics.filter((topic) => !known.has(topic.id)));
+      d.topics.push(...levelPack.topics.filter((topic) => !known.has(topic.id)).map(buildReadDiscoverTopic));
     });
     d.topics.forEach((t) => { t.lang = code; t.lessons = planTopic(d, t); });
     DATA[code] = d;
