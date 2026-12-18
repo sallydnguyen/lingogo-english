@@ -4,6 +4,8 @@ const CORE_ASSETS = [
   './index.html',
   './data/en.json',
   './data/level1.json',
+  './data/level2.json',
+  './data/level3.json',
   './data/en_dict.json'
 ];
 

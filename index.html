@@ -2155,11 +2155,12 @@ async function loadLang(code) {
   const needExp = getUiLang() !== 'vi' && !EXPLAIN_READY;
   const expP = needExp ? ensureExplainDict() : Promise.resolve();
   if (!DATA[code]) {
-    const [d, levelOne] = await Promise.all([getJSON(langPath(code, 'data/' + code + '.json')), code === 'en' ? getJSON('data/level1.json') : Promise.resolve(null), expP]);
-    if (levelOne && Array.isArray(levelOne.topics)) {
+    const [d, levelOne, levelTwo, levelThree] = await Promise.all([getJSON(langPath(code, 'data/' + code + '.json')), code === 'en' ? getJSON('data/level1.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level2.json') : Promise.resolve(null), code === 'en' ? getJSON('data/level3.json') : Promise.resolve(null), expP]);
+    [levelOne, levelTwo, levelThree].forEach((levelPack) => {
+      if (!levelPack || !Array.isArray(levelPack.topics)) return;
       const known = new Set(d.topics.map((topic) => topic.id));
-      d.topics.push(...levelOne.topics.filter((topic) => !known.has(topic.id)));
-    }
+      d.topics.push(...levelPack.topics.filter((topic) => !known.has(topic.id)));
+    });
     d.topics.forEach((t) => { t.lang = code; t.lessons = planTopic(d, t); });
     DATA[code] = d;
     remapLessons(d);
