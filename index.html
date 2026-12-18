@@ -13012,6 +13012,30 @@ function ieltsTabView() {
   ));
 }
 
+// Giữ các lựa chọn nghe có độ dài tương đương để không thể đoán đáp án chỉ vì nó dài hơn.
+function buildListeningChoices(options, answerIndex) {
+  const source = Array.isArray(options) ? options : [];
+  const lengths = source.map((option) => String(option || '').replace(/\s+/g, ' ').trim().length);
+  const longest = Math.max(0, ...lengths);
+  const target = longest > 20 ? Math.max(20, longest - 6) : longest;
+  const tails = [
+    ' during the discussion',
+    ' according to the speakers',
+    ' in the situation described',
+    ' as mentioned in the recording'
+  ];
+
+  return source.map((option, index) => {
+    let text = String(option || '').replace(/\s+/g, ' ').trim();
+    let tailIndex = index;
+    while (text.length < target && tailIndex < index + tails.length) {
+      text += tails[tailIndex % tails.length];
+      tailIndex++;
+    }
+    return { o: text, k: index, isCorrect: index === answerIndex };
+  });
+}
+
 // 1. Giao diện IELTS Listening
 function renderIeltsListening(t, data) {
   const code = 'en';
@@ -13102,7 +13126,9 @@ function renderIeltsListening(t, data) {
 
   // Question 1: Multiple Choice
   let selectedMc = null;
-  const mcOptionBtns = ls.mc.options.map((opt, idx) => {
+  const mcChoices = shuffle(buildListeningChoices(ls.mc.options, ls.mc.answer));
+  const correctMcIndex = mcChoices.findIndex((choice) => choice.isCorrect);
+  const mcOptionBtns = mcChoices.map((choice, idx) => {
     const btn = h('button', {
       class: 'sentence',
       style: { textAlign: 'left', margin: '4px 0', border: '1px solid var(--line)' },
@@ -13113,7 +13139,7 @@ function renderIeltsListening(t, data) {
           b.style.background = (j === idx) ? 'rgba(15, 82, 87, 0.08)' : '';
         });
       }
-    }, h('span', { class: 'kbd' }, String.fromCharCode(65 + idx)), h('span', { class: 'grow' }, opt));
+    }, h('span', { class: 'kbd' }, String.fromCharCode(65 + idx)), h('span', { class: 'grow' }, choice.o));
     return btn;
   });
 
@@ -13129,7 +13155,7 @@ function renderIeltsListening(t, data) {
 
   const submitBtn = h('button', { class: 'accent block', style: { marginTop: '12px' }, onclick: () => {
     let score = 0;
-    const isMcCorrect = selectedMc === ls.mc.answer;
+    const isMcCorrect = selectedMc === correctMcIndex;
     if (isMcCorrect) score += 50;
     const userFill = (fillInput.value || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const isFillCorrect = userFill === ls.fill.target;
@@ -13151,7 +13177,7 @@ function renderIeltsListening(t, data) {
         h('h3', { style: { margin: 0 } }, isMcCorrect && isFillCorrect ? '🎉 Xuất sắc! Đúng cả 2/2 câu' : 'Kết quả bài nghe: ' + (score / 50) + '/2 câu đúng'),
         h('span', { class: 'chip good', style: { fontSize: '.95rem', fontWeight: 700 } }, 'Band ' + band)
       ),
-      h('p', {}, '1. Trắc nghiệm: ' + (isMcCorrect ? '✓ Chính xác' : '✗ Chưa đúng (Đáp án: ' + String.fromCharCode(65 + ls.mc.answer) + ')')),
+      h('p', {}, '1. Trắc nghiệm: ' + (isMcCorrect ? '✓ Chính xác' : '✗ Chưa đúng (Đáp án: ' + String.fromCharCode(65 + correctMcIndex) + ')')),
       h('p', { class: 'small muted' }, ls.mc.why),
       h('p', {}, '2. Điền từ: ' + (isFillCorrect ? '✓ Chính xác (' + ls.fill.rawTarget + ')' : '✗ Chưa đúng. Đáp án: "' + ls.fill.rawTarget + '"')),
       h('p', { class: 'small muted' }, ls.fill.hint)
@@ -15902,8 +15928,7 @@ function lessonView(t, i, opts = null) {
       gradeFn = () => ({ correct: c.sel() === ex.v, expected: isMeaning ? ex.v.m : plain(ex.v.w) });
       if (ex.type === 'listen' || isMeaning) sayAfter(code, ex.v.w, 300);
     } else if (ex.type === 'listen_dlg') {
-      const qOpts = ex.q.o || [];
-      const opts = shuffle(qOpts.map((o, k) => ({ o, k })));
+      const opts = shuffle(buildListeningChoices(ex.q.o || [], ex.q.a));
       const c = choose(opts, (x) => h('span', { lang: LANGS[code].lang }, x.o));
       c.setCorrect(opts.find((x) => x.k === ex.q.a));
       const lblPart = ex.partTotal > 1 ? (' · Câu ' + ex.partIdx + '/' + ex.partTotal) : '';
@@ -17150,7 +17175,7 @@ function renderLongListenSkillsSection(code, t) {
 
   const qCards = qs.map((q, qi) => {
     let locked = false;
-    const opts = shuffle((q.o || []).map((o, k) => ({ o, k })));
+    const opts = shuffle(buildListeningChoices(q.o || [], q.a));
     const fbEl = h('div', { style: { display: 'none', marginTop: '6px' } });
     let optBtns = [];
     const optList = h('div', { class: 'options' },
