@@ -1,8 +1,9 @@
-const CACHE_NAME = 'english-practice-offline-v46';
+const CACHE_NAME = 'english-practice-offline-v47';
 const CORE_ASSETS = [
   './',
   './index.html',
   './data/en.json',
+  './data/level1.json',
   './data/en_dict.json'
 ];
 
